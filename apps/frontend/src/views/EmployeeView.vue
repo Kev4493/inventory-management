@@ -47,6 +47,7 @@
       :globalFilterFields="['firstName', 'lastName', 'department', 'typeOfEmployment']"
       tableStyle="min-width: 50rem"
       rowHover
+      :pt="{ bodyRow: { class: 'cursor-pointer' } }"
     >
       <template #header>
         <div class="flex justify-end">
@@ -103,7 +104,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <InputText
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             type="text"
             :placeholder="$t('employeeForm.label.firstName')"
             @input="filterCallback()"
@@ -120,7 +121,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <InputText
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             type="text"
             :placeholder="$t('employeeForm.label.lastName')"
             @input="filterCallback()"
@@ -140,7 +141,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="employmentTypeOptions"
             optionLabel="label"
             optionValue="value"
@@ -164,7 +165,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="departmentOptions"
             optionLabel="label"
             optionValue="value"
@@ -363,13 +364,3 @@ const confirmDelete = () => {
   });
 };
 </script>
-
-<style scoped lang="scss">
-:deep(.filterField) {
-  width: 100%;
-}
-
-:deep(.p-datatable-tbody > tr) {
-  cursor: pointer;
-}
-</style>

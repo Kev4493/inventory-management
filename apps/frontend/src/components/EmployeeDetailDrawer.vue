@@ -31,17 +31,17 @@
         </div>
 
         <div class="mb-6 flex flex-wrap justify-center gap-2">
-          <span class="drawer__metaTag">{{
+          <span class="flex items-center justify-center rounded-full bg-gray-200 px-3.5 py-2 text-sm font-semibold text-dark-brown">{{
             $t(`employeeForm.department.${employee.department}`)
           }}</span>
-          <span class="drawer__metaTag">{{
+          <span class="flex items-center justify-center rounded-full bg-gray-200 px-3.5 py-2 text-sm font-semibold text-dark-brown">{{
             $t(`employeeForm.employmentType.${employee.typeOfEmployment}`)
           }}</span>
         </div>
       </div>
 
       <!-- ===== Assigned items ===== -->
-      <Card class="employeeCard">
+      <Card class="border border-content-border">
         <template #title>Zugewiesene Items</template>
         <template #content>
           <div
@@ -53,14 +53,14 @@
               :key="item.id"
               class="flex items-start justify-between gap-4"
             >
-              <span class="drawer__infoLabel">{{ item.category }}</span>
-              <span class="drawer__infoValue">{{ item.name }}</span>
+              <span class="text-sm">{{ item.category }}</span>
+              <span class="text-right text-sm">{{ item.name }}</span>
             </div>
           </div>
 
           <p
             v-else
-            class="drawer__note m-0"
+            class="m-0 leading-relaxed"
           >
             Keine Items zugewiesen.
           </p>
@@ -69,62 +69,62 @@
 
       <!-- ===== Contact Informations ===== -->
       <div class="grid gap-4 pt-6">
-        <Card class="employeeCard">
+        <Card class="border border-content-border">
           <template #title>Kontakt</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">E-Mail</span>
-                <span class="drawer__infoValue">{{ employee.emailAddress }}</span>
+                <span class="text-sm">E-Mail</span>
+                <span class="text-right text-sm">{{ employee.emailAddress }}</span>
               </div>
             </div>
           </template>
         </Card>
 
         <!-- ===== Address Informations ===== -->
-        <Card class="employeeCard">
+        <Card class="border border-content-border">
           <template #title>Adresse</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">Straße</span>
-                <span class="drawer__infoValue">{{ employee.street }}</span>
+                <span class="text-sm">Straße</span>
+                <span class="text-right text-sm">{{ employee.street }}</span>
               </div>
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">PLZ</span>
-                <span class="drawer__infoValue">{{ employee.zipCode }}</span>
+                <span class="text-sm">PLZ</span>
+                <span class="text-right text-sm">{{ employee.zipCode }}</span>
               </div>
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">Ort</span>
-                <span class="drawer__infoValue">{{ employee.city }}</span>
+                <span class="text-sm">Ort</span>
+                <span class="text-right text-sm">{{ employee.city }}</span>
               </div>
             </div>
           </template>
         </Card>
 
         <!-- ===== Job Informations ===== -->
-        <Card class="employeeCard">
+        <Card class="border border-content-border">
           <template #title>Beschäftigung</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">Eintritt</span>
-                <span class="drawer__infoValue">{{ employee.dateOfEntry }}</span>
+                <span class="text-sm">Eintritt</span>
+                <span class="text-right text-sm">{{ employee.dateOfEntry }}</span>
               </div>
 
               <div class="flex items-start justify-between gap-4">
-                <span class="drawer__infoLabel">Austritt</span>
-                <span class="drawer__infoValue">{{ employee.dateOfLeaving ?? '-' }}</span>
+                <span class="text-sm">Austritt</span>
+                <span class="text-right text-sm">{{ employee.dateOfLeaving ?? '-' }}</span>
               </div>
             </div>
           </template>
         </Card>
 
         <!-- ===== Notes ===== -->
-        <Card class="employeeCard">
+        <Card class="border border-content-border">
           <template #title>Notizen</template>
           <template #content>
-            <p class="drawer__note m-0">{{ employee.notes ?? 'Keine Notizen hinterlegt.' }}</p>
+            <p class="m-0 leading-relaxed">{{ employee.notes ?? 'Keine Notizen hinterlegt.' }}</p>
           </template>
         </Card>
       </div>
@@ -185,34 +185,3 @@ onMounted(async () => {
   }
 });
 </script>
-
-<style scoped lang="scss">
-.drawer__metaTag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.45rem 0.85rem;
-  border-radius: 999px;
-  background: $lightGrayBG;
-  color: #3b3125;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.drawer__infoLabel {
-  font-size: 0.92rem;
-}
-
-.drawer__infoValue {
-  font-size: 0.95rem;
-  text-align: right;
-}
-
-.drawer__note {
-  line-height: 1.6;
-}
-
-.employeeCard {
-  border: 1px solid var(--p-content-border-color);
-}
-</style>

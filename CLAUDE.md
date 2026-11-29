@@ -29,8 +29,14 @@ Automatisierte Tests gibt es noch nicht.
   DatePicker, FileUpload ...), wird sie verwendet. Keine nativen
   `<input>`/`<button>`/`<table>` und keine eigenen Nachbauten.
 - Rückmeldungen über `useToast()`, Löschbestätigungen über `useConfirm()`.
-- Tailwind nur für Layout und Abstände. Aussehen von PrimeVue-Komponenten über
-  Props oder Theme-Tokens anpassen, `:deep(.p-…)`-Overrides nur als Ausnahme.
+- Eigene Elemente komplett mit Tailwind-Klassen im Template stylen (Layout,
+  Abstände, Farben, Schrift, Rundungen). Keine eigenen CSS-Klassen und keine
+  `<style>`-Blöcke in Komponenten.
+- Projektfarben stehen nur in `tailwind.config.js` (`theme.extend.colors`) und
+  werden über Klassen wie `bg-main-black` verwendet. Neue Farben dort ergänzen,
+  keine Hex-Werte im Code.
+- Aussehen von PrimeVue-Komponenten über Props, Pass-Through (`pt`) oder
+  Theme-Tokens anpassen, `:deep(.p-…)`-Overrides nur als Ausnahme.
 - Standard-Utility-Klassen von Tailwind verwenden (`p-4`, `gap-2`, `w-full`).
   Keine Arbitrary Values (`w-[137px]`, `bg-[#1a2b3c]`) und kein `@apply`,
   außer es gibt wirklich keine passende Standardklasse.
