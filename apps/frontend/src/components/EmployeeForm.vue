@@ -109,6 +109,7 @@
           <InputText
             id="firstName"
             v-model="newEmployee.firstName"
+            :maxlength="255"
             :invalid="showError('firstName')"
             fluid
           />
@@ -133,6 +134,7 @@
           <InputText
             id="lastName"
             v-model="newEmployee.lastName"
+            :maxlength="255"
             :invalid="showError('lastName')"
             fluid
           />
@@ -157,6 +159,7 @@
           <InputText
             id="street"
             v-model="newEmployee.street"
+            :maxlength="255"
             :invalid="showError('street')"
             fluid
           />
@@ -181,6 +184,7 @@
           <InputText
             id="zip"
             v-model="newEmployee.zipCode"
+            :maxlength="20"
             inputmode="numeric"
             :invalid="showError('zipCode')"
             fluid
@@ -206,6 +210,7 @@
           <InputText
             id="city"
             v-model="newEmployee.city"
+            :maxlength="255"
             :invalid="showError('city')"
             fluid
           />
@@ -295,6 +300,7 @@
           <InputText
             id="email"
             v-model="newEmployee.emailAddress"
+            :maxlength="255"
             type="email"
             autocomplete="email"
             :invalid="showError('emailAddress')"
@@ -382,6 +388,7 @@
           <Textarea
             id="notes"
             v-model="newEmployee.notes"
+            :maxlength="5000"
             rows="4"
             autoResize
             fluid

@@ -5,10 +5,14 @@ namespace App\Entity;
 use App\Repository\ItemRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 // Entity für die Items = Darstellung einer Datenbanktabelle als PHP-Klasse
 // Jede Eigenschaft der Klasse entspricht einer Spalte in der Datenbank.
+// Die Assert-Regeln prüft der Controller vor dem Speichern (Längen passend zu den Spalten).
 #[ORM\Entity(repositoryClass: ItemRepository::class)]
+#[UniqueEntity(fields: ['inventoryNumber'], message: 'Die Inventarnummer {{ value }} ist bereits vergeben.')]
 class Item
 {
     #[ORM\Id]
@@ -17,15 +21,20 @@ class Item
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Der Produktname darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $name = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\Length(max: 100, maxMessage: 'Die Kategorie darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $category = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\Length(max: 100, maxMessage: 'Der Standort darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $location = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
+    // Pflichtfeld und eindeutig, damit jedes Gerät über seine Inventarnummer auffindbar ist.
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\Length(max: 100, maxMessage: 'Die Inventarnummer darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $inventoryNumber = null;
 
     // Zugeordneter Mitarbeiter. Die Spalte heißt weiter person_id, der Fremdschlüssel verhindert das Löschen von Mitarbeitern mit Geräten.
@@ -38,6 +47,7 @@ class Item
     private ?int $purchaseYear = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000, maxMessage: 'Die Anmerkungen dürfen höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $notes = null;
 
     #[ORM\Column(length: 255, nullable: true)]

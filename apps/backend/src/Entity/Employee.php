@@ -6,48 +6,65 @@ use App\Repository\EmployeeRepository;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 // Entity für die Employee = Darstellung einer Datenbanktabelle als PHP-Klasse
 // Jede Eigenschaft der Klasse entspricht einer Spalte in der Datenbank.
+// Die Assert-Regeln prüft der Controller vor dem Speichern (Längen passend zu den Spalten).
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
 class Employee
 {
+    // Erlaubte Werte, gleiche Liste wie EMPLOYMENT_TYPES / DEPARTMENTS im Frontend (types/employee.ts).
+    public const EMPLOYMENT_TYPES = ['fullTime', 'partTime', 'workingStudent', 'intern', 'trainee', 'freelancer'];
+    public const DEPARTMENTS = ['development', 'marketing', 'sales', 'design', 'management', 'humanResources'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Der Vorname darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Der Nachname darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Die Straße darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $street = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\Length(max: 20, maxMessage: 'Die PLZ darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $zipCode = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Der Ort darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $city = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Choice(choices: self::EMPLOYMENT_TYPES, message: 'Unbekannte Beschäftigungsart.')]
     private ?string $typeOfEmployment = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Choice(choices: self::DEPARTMENTS, message: 'Unbekannte Abteilung.')]
     private ?string $department = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 255)]
+    #[Assert\Email(message: 'Bitte eine gültige E-Mail-Adresse angeben.')]
+    #[Assert\Length(max: 255, maxMessage: 'Die E-Mail-Adresse darf höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $emailAddress = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?DateTimeInterface $dateOfEntry = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'dateOfEntry', message: 'Das Austrittsdatum darf nicht vor dem Eintrittsdatum liegen.')]
     private ?DateTimeInterface $dateOfLeaving = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000, maxMessage: 'Die Anmerkungen dürfen höchstens {{ limit }} Zeichen lang sein.')]
     private ?string $notes = null;
 
     // Dateiname des Mitarbeiterfotos im Fotoverzeichnis, null ohne Foto.
