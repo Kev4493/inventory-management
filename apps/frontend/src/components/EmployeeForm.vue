@@ -357,6 +357,20 @@
           />
         </div>
 
+        <!-- ===== Aktiv-Status ===== -->
+        <div class="flex items-center gap-2">
+          <ToggleSwitch
+            v-model="newEmployee.active"
+            inputId="active"
+          />
+          <label
+            for="active"
+            class="font-medium"
+          >
+            {{ $t('employeeForm.label.active') }}
+          </label>
+        </div>
+
         <!-- ===== Anmerkungen ===== -->
         <div class="flex flex-col gap-2 sm:col-span-2">
           <label
@@ -419,6 +433,7 @@ import Divider from 'primevue/divider';
 import FileUpload from 'primevue/fileupload';
 import Image from 'primevue/image';
 import Slider from 'primevue/slider';
+import ToggleSwitch from 'primevue/toggleswitch';
 import type { FileUploadSelectEvent } from 'primevue/fileupload';
 
 const { t } = useI18n();
@@ -466,6 +481,7 @@ const emptyEmployee = (): EmployeeInput => ({
   dateOfLeaving: null,
   notes: null,
   photoPositionY: DEFAULT_PHOTO_POSITION_Y,
+  active: true,
 });
 
 // Objekt für ein neu hinzuzufügenden Mitarbeiter
@@ -562,6 +578,7 @@ function resetForm(employee?: Employee | null) {
       dateOfLeaving: employee.dateOfLeaving ? new Date(employee.dateOfLeaving) : null,
       notes: employee.notes,
       photoPositionY: employee.photoPositionY,
+      active: employee.active,
     });
   } else {
     Object.assign(newEmployee, emptyEmployee());

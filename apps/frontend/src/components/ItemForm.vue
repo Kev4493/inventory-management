@@ -441,10 +441,15 @@ async function handleSubmit() {
   }
 }
 
+// Nur aktive Mitarbeiter stehen zur Auswahl. Der ursprünglich zugeordnete Mitarbeiter bleibt auch dann wählbar, wenn er inaktiv ist.
 const employeeOptions = computed(() =>
-  allEmployees.value.map((employee) => ({
-    label: `${employee.firstName} ${employee.lastName}`,
-    value: employee.id,
-  })),
+  allEmployees.value
+    .filter((employee) => employee.active || employee.id === props.item?.personId || employee.id === newItem.personId)
+    .map((employee) => ({
+      label: employee.active
+        ? `${employee.firstName} ${employee.lastName}`
+        : `${employee.firstName} ${employee.lastName} ${t('itemForm.inactiveSuffix')}`,
+      value: employee.id,
+    })),
 );
 </script>

@@ -20,6 +20,9 @@ const de = {
     title: 'Mitarbeiterliste',
     noEmployee: 'Keine Mitarbeiter gefunden',
     loading: 'Mitarbeiter werden geladen...',
+    column: {
+      status: 'Status',
+    },
   },
 
   employeeDetail: {
@@ -41,6 +44,8 @@ const de = {
   },
 
   itemForm: {
+    // Suffix für einen inaktiven Mitarbeiter, der dem Gerät noch zugeordnet ist.
+    inactiveSuffix: '(inaktiv)',
     label: {
       inventoryNumber: 'Inventar-Nr.',
       productName: 'Produktname',
@@ -91,6 +96,11 @@ const de = {
       exitDate: 'Austrittsdatum',
       notes: 'Anmerkungen',
       photo: 'Foto',
+      active: 'Aktiv',
+    },
+    status: {
+      active: 'Aktiv',
+      inactive: 'Inaktiv',
     },
     // {0} wird von PrimeVue FileUpload durch den Dateinamen ersetzt.
     photo: {
