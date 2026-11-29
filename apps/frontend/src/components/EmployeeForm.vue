@@ -239,9 +239,9 @@
           <Select
             v-model="newEmployee.typeOfEmployment"
             inputId="employmentType"
-            :options="employmentTypes"
-            optionLabel="name"
-            optionValue="code"
+            :options="employmentTypeOptions"
+            optionLabel="label"
+            optionValue="value"
             :placeholder="$t('employeeForm.placeholder.chooseEmploymentType')"
             :invalid="showError('typeOfEmployment')"
             fluid
@@ -267,9 +267,9 @@
           <Select
             v-model="newEmployee.department"
             inputId="department"
-            :options="departments"
-            optionLabel="name"
-            optionValue="code"
+            :options="departmentOptions"
+            optionLabel="label"
+            optionValue="value"
             :placeholder="$t('employeeForm.placeholder.chooseDepartment')"
             :invalid="showError('department')"
             fluid
@@ -424,6 +424,7 @@ import {
   uploadEmployeePhoto,
 } from '@/stores/employeeStore.ts';
 import { fromIsoDate } from '@/utils/date.ts';
+import { useEmployeeOptions } from '@/composables/useEmployeeOptions.ts';
 import InputText from 'primevue/inputtext';
 import Select from 'primevue/select';
 import DatePicker from 'primevue/datepicker';
@@ -448,23 +449,7 @@ const emit = defineEmits<{
   saved: [];
 }>();
 
-const employmentTypes = ref([
-  { name: t('employeeForm.employmentType.fullTime'), code: 'fullTime' },
-  { name: t('employeeForm.employmentType.partTime'), code: 'partTime' },
-  { name: t('employeeForm.employmentType.workingStudent'), code: 'workingStudent' },
-  { name: t('employeeForm.employmentType.intern'), code: 'intern' },
-  { name: t('employeeForm.employmentType.trainee'), code: 'trainee' },
-  { name: t('employeeForm.employmentType.freelancer'), code: 'freelancer' },
-]);
-
-const departments = ref([
-  { name: t('employeeForm.department.development'), code: 'development' },
-  { name: t('employeeForm.department.marketing'), code: 'marketing' },
-  { name: t('employeeForm.department.sales'), code: 'sales' },
-  { name: t('employeeForm.department.design'), code: 'design' },
-  { name: t('employeeForm.department.management'), code: 'management' },
-  { name: t('employeeForm.department.humanResources'), code: 'humanResources' },
-]);
+const { employmentTypeOptions, departmentOptions } = useEmployeeOptions();
 
 // Standard-Bildausschnitt: Gesichter liegen meist im oberen Drittel.
 const DEFAULT_PHOTO_POSITION_Y = 25;
@@ -475,7 +460,7 @@ const emptyEmployee = (): EmployeeInput => ({
   street: '',
   zipCode: '',
   city: '',
-  typeOfEmployment: '' as '' | 'fullTime' | 'partTime' | 'workingStudent' | 'intern' | 'trainee' | 'freelancer',
+  typeOfEmployment: '',
   emailAddress: '',
   department: '',
   dateOfEntry: new Date(),

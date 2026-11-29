@@ -6,7 +6,7 @@ export type Item = {
   category: string;
   location: string;
   personId: number | null;
-  purchaseDate: number;
+  purchaseYear: number;
   notes: string | null;
   imageUrl: string | null;
 };

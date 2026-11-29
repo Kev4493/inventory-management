@@ -65,8 +65,6 @@
           v-model="newItem.category"
           inputId="category"
           :options="categories"
-          optionLabel="name"
-          optionValue="name"
           :placeholder="$t('itemForm.placeholder.chooseCategory')"
           :invalid="showError('category')"
           fluid
@@ -93,8 +91,6 @@
           v-model="newItem.location"
           inputId="location"
           :options="locations"
-          optionLabel="name"
-          optionValue="name"
           :placeholder="$t('itemForm.placeholder.location')"
           :invalid="showError('location')"
           fluid
@@ -135,22 +131,22 @@
       <!-- ===== Anschaffungsjahr ===== -->
       <div class="flex flex-col gap-2">
         <label
-          for="purchaseDate"
+          for="purchaseYear"
           class="font-medium"
         >
-          {{ $t('itemForm.label.purchaseDate') }} <span class="text-red-500">*</span>
+          {{ $t('itemForm.label.purchaseYear') }} <span class="text-red-500">*</span>
         </label>
         <InputNumber
-          v-model="newItem.purchaseDate"
-          inputId="purchaseDate"
+          v-model="newItem.purchaseYear"
+          inputId="purchaseYear"
           :min="2000"
           :max="currentYear"
           :useGrouping="false"
-          :invalid="showError('purchaseDate')"
+          :invalid="showError('purchaseYear')"
           fluid
         />
         <Message
-          v-if="showError('purchaseDate')"
+          v-if="showError('purchaseYear')"
           severity="error"
           size="small"
           variant="simple"
@@ -290,7 +286,7 @@ const emptyItem = (): Omit<Item, 'id'> => ({
   category: '',
   location: '',
   personId: null,
-  purchaseDate: currentYear,
+  purchaseYear: currentYear,
   notes: null,
   imageUrl: null,
 });
@@ -309,7 +305,7 @@ const errors = computed(() => ({
   name: !newItem.name.trim(),
   category: !newItem.category,
   location: !newItem.location,
-  purchaseDate: !newItem.purchaseDate,
+  purchaseYear: !newItem.purchaseYear,
 }));
 
 const isValid = computed(() => !Object.values(errors.value).some(Boolean));
@@ -355,7 +351,7 @@ function resetForm(item?: Item | null) {
       category: item.category,
       location: item.location,
       personId: item.personId,
-      purchaseDate: item.purchaseDate,
+      purchaseYear: item.purchaseYear,
       notes: item.notes,
       imageUrl: item.imageUrl,
     });
@@ -366,31 +362,32 @@ function resetForm(item?: Item | null) {
 
 watch(() => props.item, resetForm, { immediate: true });
 
-const categories = ref([
-  { name: 'Laptop', code: 'laptop' },
-  { name: 'Bildschirm', code: 'monitor' },
-  { name: 'Tastatur', code: 'keyboard' },
-  { name: 'Maus', code: 'mouse' },
-  { name: 'Docking station', code: 'docking_station' },
-  { name: 'Headset', code: 'headset' },
-  { name: 'Fernseher', code: 'tv' },
-  { name: 'Kamera', code: 'camera' },
-  { name: 'Laptop Ständer', code: 'laptop_stand' },
-  { name: 'Beamer', code: 'projector' },
-]);
+// Feste Auswahl. Gespeichert wird der Anzeigename selbst.
+const categories = [
+  'Laptop',
+  'Bildschirm',
+  'Tastatur',
+  'Maus',
+  'Docking station',
+  'Headset',
+  'Fernseher',
+  'Kamera',
+  'Laptop Ständer',
+  'Beamer',
+];
 
-const locations = ref([
-  { name: 'Besprechungsraum', code: 'besprechungsraum' },
-  { name: 'Eingangsbereich', code: 'eingangsbereich' },
-  { name: 'Küche', code: 'küche' },
-  { name: 'Online Marketing', code: 'om' },
-  { name: 'PM-Büro', code: 'pm' },
-  { name: 'Konfetti', code: 'konfetti' },
-  { name: 'Messe', code: 'messe' },
-  { name: 'GF-Büro', code: 'gf' },
-  { name: 'Kleines Büro', code: 'kleines_buero' },
-  { name: 'Home-Office', code: 'home_office' },
-]);
+const locations = [
+  'Besprechungsraum',
+  'Eingangsbereich',
+  'Küche',
+  'Online Marketing',
+  'PM-Büro',
+  'Konfetti',
+  'Messe',
+  'GF-Büro',
+  'Kleines Büro',
+  'Home-Office',
+];
 
 const isSaving = ref(false);
 
@@ -417,7 +414,7 @@ async function handleSubmit() {
       category: newItem.category,
       location: newItem.location,
       personId: newItem.personId,
-      purchaseDate: newItem.purchaseDate,
+      purchaseYear: newItem.purchaseYear,
       notes: newItem.notes,
     };
     if (props.item) {

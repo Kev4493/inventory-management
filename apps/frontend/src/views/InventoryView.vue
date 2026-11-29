@@ -49,7 +49,7 @@
         'category',
         'location',
         'assignedEmployeeName',
-        'purchaseDate',
+        'purchaseYear',
         'notes',
       ]"
       tableStyle="min-width: 50rem"
@@ -190,8 +190,8 @@
       </Column>
 
       <Column
-        field="purchaseDate"
-        :header="$t('itemForm.label.purchaseDate')"
+        field="purchaseYear"
+        :header="$t('itemForm.label.purchaseYear')"
         style="min-width: 10rem"
         :showFilterMenu="false"
       >
@@ -200,7 +200,7 @@
             v-model="filterModel.value"
             class="w-full"
             :options="purchaseYearOptions"
-            :placeholder="$t('itemForm.label.purchaseDate')"
+            :placeholder="$t('itemForm.label.purchaseYear')"
             :showClear="true"
             fluid
             @change="filterCallback()"
@@ -229,13 +229,13 @@
       </Column>
     </DataTable>
 
-    <!-- ===== Create Modal: =====-->
+    <!-- ===== Dialog: Anlegen ===== -->
     <ItemDialog
       v-model:isOpen="openCreateModal"
       @saved="handleItemCreated"
     />
 
-    <!-- ===== Edit Modal: =====-->
+    <!-- ===== Dialog: Bearbeiten ===== -->
     <ItemDialog
       v-model:isOpen="openEditModal"
       :item="selectedProducts[0] ?? null"
@@ -294,7 +294,7 @@ const filters = ref({
   category: { value: null, matchMode: FilterMatchMode.EQUALS },
   location: { value: null, matchMode: FilterMatchMode.EQUALS },
   assignedEmployeeName: { value: null, matchMode: FilterMatchMode.EQUALS },
-  purchaseDate: { value: null, matchMode: FilterMatchMode.CONTAINS },
+  purchaseYear: { value: null, matchMode: FilterMatchMode.CONTAINS },
   notes: { value: null, matchMode: FilterMatchMode.CONTAINS },
 });
 
@@ -327,7 +327,7 @@ const employeeOptions = computed(() =>
 );
 
 const purchaseYearOptions = computed(() =>
-  [...new Set(tableItems.value.map((item) => item.purchaseDate))].sort((a, b) => a - b),
+  [...new Set(tableItems.value.map((item) => item.purchaseYear))].sort((a, b) => a - b),
 );
 
 function handleItemCreated() {

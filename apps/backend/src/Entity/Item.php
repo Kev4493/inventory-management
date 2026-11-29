@@ -33,8 +33,9 @@ class Item
     #[ORM\JoinColumn(name: 'person_id', nullable: true, onDelete: 'RESTRICT')]
     private ?Employee $employee = null;
 
+    // Anschaffungsjahr, z. B. 2024 (nur das Jahr, kein Datum).
     #[ORM\Column]
-    private ?int $purchaseDate = null;
+    private ?int $purchaseYear = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $notes = null;
@@ -107,14 +108,14 @@ class Item
         return $this;
     }
 
-    public function getPurchaseDate(): ?int
+    public function getPurchaseYear(): ?int
     {
-        return $this->purchaseDate;
+        return $this->purchaseYear;
     }
 
-    public function setPurchaseDate(int $purchaseDate): static
+    public function setPurchaseYear(int $purchaseYear): static
     {
-        $this->purchaseDate = $purchaseDate;
+        $this->purchaseYear = $purchaseYear;
 
         return $this;
     }

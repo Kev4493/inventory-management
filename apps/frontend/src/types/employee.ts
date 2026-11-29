@@ -1,3 +1,11 @@
+// Erlaubte Werte für Beschäftigungsart und Abteilung. Einzige Quelle für Typen und Auswahllisten,
+// die Anzeigetexte stehen in de.ts unter employeeForm.employmentType bzw. employeeForm.department.
+export const EMPLOYMENT_TYPES = ['fullTime', 'partTime', 'workingStudent', 'intern', 'trainee', 'freelancer'] as const
+export const DEPARTMENTS = ['development', 'marketing', 'sales', 'design', 'management', 'humanResources'] as const
+
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number]
+export type Department = (typeof DEPARTMENTS)[number]
+
 // Definition eines Objekttyps namens "Employee"
 export type Employee = {
   id: number
@@ -6,8 +14,9 @@ export type Employee = {
   street: string
   zipCode: string
   city: string
-  typeOfEmployment: '' | 'fullTime' | 'partTime' | 'workingStudent' | 'intern' | 'trainee' | 'freelancer'
-  department: '' | 'development' | 'marketing' | 'sales' | 'design' | 'management' | 'humanResources'
+  // Leer nur im noch nicht ausgefüllten Formular.
+  typeOfEmployment: '' | EmploymentType
+  department: '' | Department
   emailAddress: string
   // Reines Kalenderdatum im Format YYYY-MM-DD, so wie es die API liefert.
   dateOfEntry: string

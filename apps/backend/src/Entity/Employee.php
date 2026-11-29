@@ -18,45 +18,45 @@ class Employee
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $first_name = null;
+    private ?string $firstName = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $last_name = null;
+    private ?string $lastName = null;
 
     #[ORM\Column(length: 255)]
     private ?string $street = null;
 
     #[ORM\Column(length: 20)]
-    private ?string $zip_code = null;
+    private ?string $zipCode = null;
 
     #[ORM\Column(length: 255)]
     private ?string $city = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $type_of_employment = null;
+    private ?string $typeOfEmployment = null;
 
     #[ORM\Column(length: 255)]
     private ?string $department = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $email_address = null;
+    private ?string $emailAddress = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?DateTimeInterface $date_of_entry = null;
+    private ?DateTimeInterface $dateOfEntry = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    private ?DateTimeInterface $date_of_leaving = null;
+    private ?DateTimeInterface $dateOfLeaving = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $notes = null;
 
     // Dateiname des Mitarbeiterfotos im Fotoverzeichnis, null ohne Foto.
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $photo_filename = null;
+    private ?string $photoFilename = null;
 
     // Vertikaler Bildausschnitt in Prozent (0 = oben, 100 = unten), wird als object-position genutzt.
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 25])]
-    private int $photo_position_y = 25;
+    private int $photoPositionY = 25;
 
     // Aktiv = Mitarbeiter erscheint zur Auswahl bei neuen Zuordnungen. Inaktive bleiben bei bestehenden Geräten erhalten.
     #[ORM\Column(options: ['default' => true])]
@@ -69,24 +69,24 @@ class Employee
 
     public function getFirstName(): ?string
     {
-        return $this->first_name;
+        return $this->firstName;
     }
 
-    public function setFirstName(string $first_name): static
+    public function setFirstName(string $firstName): static
     {
-        $this->first_name = $first_name;
+        $this->firstName = $firstName;
 
         return $this;
     }
 
     public function getLastName(): ?string
     {
-        return $this->last_name;
+        return $this->lastName;
     }
 
-    public function setLastName(string $last_name): static
+    public function setLastName(string $lastName): static
     {
-        $this->last_name = $last_name;
+        $this->lastName = $lastName;
 
         return $this;
     }
@@ -105,12 +105,12 @@ class Employee
 
     public function getZipCode(): ?string
     {
-        return $this->zip_code;
+        return $this->zipCode;
     }
 
-    public function setZipCode(string $zip_code): static
+    public function setZipCode(string $zipCode): static
     {
-        $this->zip_code = $zip_code;
+        $this->zipCode = $zipCode;
 
         return $this;
     }
@@ -129,12 +129,12 @@ class Employee
 
     public function getTypeOfEmployment(): ?string
     {
-        return $this->type_of_employment;
+        return $this->typeOfEmployment;
     }
 
-    public function setTypeOfEmployment(string $type_of_employment): static
+    public function setTypeOfEmployment(string $typeOfEmployment): static
     {
-        $this->type_of_employment = $type_of_employment;
+        $this->typeOfEmployment = $typeOfEmployment;
 
         return $this;
     }
@@ -153,35 +153,35 @@ class Employee
 
     public function getEmailAddress(): ?string
     {
-        return $this->email_address;
+        return $this->emailAddress;
     }
 
-    public function setEmailAddress(string $email_address): static
+    public function setEmailAddress(string $emailAddress): static
     {
-        $this->email_address = $email_address;
+        $this->emailAddress = $emailAddress;
 
         return $this;
     }
 
     public function getDateOfEntry(): ?DateTimeInterface
     {
-        return $this->date_of_entry;
+        return $this->dateOfEntry;
     }
 
     public function setDateOfEntry(DateTimeInterface $d): static
     {
-        $this->date_of_entry = $d;
+        $this->dateOfEntry = $d;
         return $this;
     }
 
     public function getDateOfLeaving(): ?DateTimeInterface
     {
-        return $this->date_of_leaving;
+        return $this->dateOfLeaving;
     }
 
     public function setDateOfLeaving(?DateTimeInterface $d): static
     {
-        $this->date_of_leaving = $d;
+        $this->dateOfLeaving = $d;
         return $this;
     }
 
@@ -199,24 +199,24 @@ class Employee
 
     public function getPhotoFilename(): ?string
     {
-        return $this->photo_filename;
+        return $this->photoFilename;
     }
 
-    public function setPhotoFilename(?string $photo_filename): static
+    public function setPhotoFilename(?string $photoFilename): static
     {
-        $this->photo_filename = $photo_filename;
+        $this->photoFilename = $photoFilename;
 
         return $this;
     }
 
     public function getPhotoPositionY(): int
     {
-        return $this->photo_position_y;
+        return $this->photoPositionY;
     }
 
-    public function setPhotoPositionY(int $photo_position_y): static
+    public function setPhotoPositionY(int $photoPositionY): static
     {
-        $this->photo_position_y = $photo_position_y;
+        $this->photoPositionY = $photoPositionY;
 
         return $this;
     }

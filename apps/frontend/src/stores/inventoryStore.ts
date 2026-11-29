@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import type { Item } from '@/types/item'
+import { handleFetchError } from '@/utils/fetch.ts'
 import i18n from '@/plugins/i18n'
 
 // Hier werden alle Items gesammelt, die in der App hinzugefügt werden.
@@ -122,7 +123,7 @@ function appendItemFields(formData: FormData, item: ItemInput): void {
   formData.append('category', item.category)
   formData.append('location', item.location)
   if (item.personId !== null) formData.append('personId', String(item.personId))
-  formData.append('purchaseDate', String(item.purchaseDate))
+  formData.append('purchaseYear', String(item.purchaseYear))
   if (item.notes !== null) formData.append('notes', item.notes)
 }
 
@@ -145,19 +146,4 @@ export async function deleteItems(ids: number[]) {
 
   const rejected = results.find((result) => result.status === 'rejected')
   if (rejected) throw rejected.reason
-}
-
-// Fehlerbehandlung bei Fetch-Antworten
-async function handleFetchError(res: Response): Promise<void> {
-  if (res.ok) return
-
-  let msg = res.statusText || i18n.global.t('common.unknownError')
-  try {
-    const err = await res.json()
-    msg = (err && (err.error || err.message)) || msg
-  } catch {
-    throw new Error(msg)
-  }
-
-  throw new Error(msg)
 }
