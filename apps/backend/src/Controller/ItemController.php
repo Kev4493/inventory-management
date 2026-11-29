@@ -51,7 +51,7 @@ class ItemController
 
         foreach (['name','category','location','inventoryNumber','purchaseDate'] as $f) {
             if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Missing field: $f"], 400);
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
             }
         }
 
@@ -99,7 +99,7 @@ class ItemController
         $item = $repo->find($id);
 
         if (!$item) {
-            return new JsonResponse(['error' => 'Item not found'], 404);
+            return new JsonResponse(['error' => 'Produkt nicht gefunden.'], 404);
         }
 
         $data = $this->requestData($request);
@@ -109,7 +109,7 @@ class ItemController
 
         foreach (['name', 'category', 'location', 'inventoryNumber', 'purchaseDate'] as $f) {
             if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Missing field: $f"], 400);
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
             }
         }
 
@@ -204,7 +204,7 @@ class ItemController
         $item = $repo->find($id);
 
         if (!$item) {
-            return new JsonResponse(['error' => 'Item not found'], 404);
+            return new JsonResponse(['error' => 'Produkt nicht gefunden.'], 404);
         }
 
         $imageFilename = $item->getImageFilename();
