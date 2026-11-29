@@ -1,8 +1,8 @@
 <template>
-  <div class="app-layout">
+  <div class="flex">
     <AppSidebar></AppSidebar>
     <Toast position="top-right" />
-    <main class="content">
+    <main class="ml-52 w-full p-16">
       <RouterView />
     </main>
   </div>
@@ -13,14 +13,3 @@ import { RouterView } from 'vue-router';
 import Toast from 'primevue/toast';
 import AppSidebar from '@/components/AppSidebar.vue';
 </script>
-
-<style scoped lang="scss">
-.app-layout {
-  display: flex;
-}
-.content {
-  margin-left: calc(200px);
-  padding: 4rem;
-  width: 100%;
-}
-</style>

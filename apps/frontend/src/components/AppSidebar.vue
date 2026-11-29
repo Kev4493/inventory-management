@@ -1,17 +1,26 @@
 <template>
-  <aside class="sidebar">
-    <div class="sidebarHeader">
-      <Logo class="logo" />
+  <aside class="sidebar fixed left-0 top-0 flex h-screen w-52 flex-col items-end justify-center">
+    <div class="absolute left-0 top-0 p-8">
+      <Logo class="mb-8 h-auto w-full object-cover" />
     </div>
     <nav>
-      <ul>
-        <li :class="{ active: isActive('/') }">
+      <ul class="m-0 flex flex-col gap-y-8 p-0">
+        <li
+          class="flex h-12 list-none items-center px-8"
+          :class="{ active: isActive('/') }"
+        >
           <router-link to="/">{{ $t('sidebar.home') }}</router-link>
         </li>
-        <li :class="{ active: isActive('/inventory') }">
+        <li
+          class="flex h-12 list-none items-center px-8"
+          :class="{ active: isActive('/inventory') }"
+        >
           <router-link to="/inventory">{{ $t('sidebar.inventory') }}</router-link>
         </li>
-        <li :class="{ active: isActive('/employee') }">
+        <li
+          class="flex h-12 list-none items-center px-8"
+          :class="{ active: isActive('/employee') }"
+        >
           <router-link to="/employee">{{ $t('sidebar.employee') }}</router-link>
         </li>
       </ul>
@@ -31,57 +40,18 @@ function isActive(path: string) {
 </script>
 
 <style scoped lang="scss">
-.sidebarHeader {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 2rem;
-
-  .logo {
-    object-fit: cover;
-    width: 100%;
-    height: auto;
-    margin-bottom: 2rem;
-  }
-}
-
 .sidebar {
-  width: 200px;
-  height: 100vh;
   background-color: $mainBlackBG;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: end;
-}
 
-.sidebar {
   nav {
     color: $mainWhiteText;
   }
 
-  ul {
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    row-gap: 2rem;
-
-    .active {
-      background-color: $mainWhiteBG;
-    }
+  .active {
+    background-color: $mainWhiteBG;
   }
 
   li {
-    display: flex;
-    align-items: center;
-    list-style: none;
-    padding-right: 2rem;
-    padding-left: 2rem;
-    height: 50px;
     border-bottom-left-radius: 12px;
     border-top-left-radius: 12px;
 
