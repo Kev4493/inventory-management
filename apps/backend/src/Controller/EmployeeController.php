@@ -34,13 +34,13 @@ class EmployeeController
     {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
-            return new JsonResponse(['error' => 'Invalid JSON'], 400);
+            return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
-        // required fields
+        // Pflichtfelder
         foreach (['firstName','lastName','street','zipCode','city','typeOfEmployment','department','emailAddress','dateOfEntry'] as $f) {
             if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Missing field: $f"], 400);
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
             }
         }
 
@@ -56,14 +56,14 @@ class EmployeeController
 
         $dateOfEntry = $this->parseDate($data['dateOfEntry']);
         if (!$dateOfEntry) {
-            return new JsonResponse(['error' => 'Invalid dateOfEntry format'], 400);
+            return new JsonResponse(['error' => 'Ungültiges Eintrittsdatum, erwartet wird JJJJ-MM-TT.'], 400);
         }
         $employee->setDateOfEntry($dateOfEntry);
 
         if (!empty($data['dateOfLeaving'])) {
             $dateOfLeaving = $this->parseDate($data['dateOfLeaving']);
             if (!$dateOfLeaving) {
-                return new JsonResponse(['error' => 'Invalid dateOfLeaving format'], 400);
+                return new JsonResponse(['error' => 'Ungültiges Austrittsdatum, erwartet wird JJJJ-MM-TT.'], 400);
             }
             $employee->setDateOfLeaving($dateOfLeaving);
         }
@@ -91,24 +91,24 @@ class EmployeeController
         $employee = $repo->find($id);
 
         if (!$employee) {
-            return new JsonResponse(['error' => 'Employee not found'], 404);
+            return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 404);
         }
 
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
-            return new JsonResponse(['error' => 'Invalid JSON'], 400);
+            return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
         foreach (['firstName', 'lastName', 'street', 'zipCode', 'city', 'typeOfEmployment', 'department', 'emailAddress', 'dateOfEntry'] as $f) {
             if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Missing field: $f"], 400);
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
             }
         }
 
         $dateOfEntry = $this->parseDate($data['dateOfEntry']);
         $dateOfLeaving = !empty($data['dateOfLeaving']) ? $this->parseDate($data['dateOfLeaving']) : null;
         if (!$dateOfEntry || (!empty($data['dateOfLeaving']) && !$dateOfLeaving)) {
-            return new JsonResponse(['error' => 'Invalid date format'], 400);
+            return new JsonResponse(['error' => 'Ungültiges Datum, erwartet wird JJJJ-MM-TT.'], 400);
         }
 
         $employee->setFirstName((string) $data['firstName']);
@@ -205,7 +205,7 @@ class EmployeeController
         $employee = $repo->find($id);
 
         if (!$employee) {
-            return new JsonResponse(['error' => 'Employee not found'], 404);
+            return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 404);
         }
 
         // Mitarbeiter mit zugeordneten Geräten dürfen nicht gelöscht werden, sie werden stattdessen auf inaktiv gesetzt.
