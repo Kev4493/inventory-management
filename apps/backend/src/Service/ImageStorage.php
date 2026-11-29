@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -18,8 +19,10 @@ class ImageStorage
         'image/webp' => 'webp',
     ];
 
-    public function __construct(private readonly string $directory)
-    {
+    public function __construct(
+        private readonly string $directory,
+        private readonly LoggerInterface $logger,
+    ) {
     }
 
     public function store(UploadedFile $upload): string
@@ -77,6 +80,10 @@ class ImageStorage
         return $response;
     }
 
+    // Entfernt eine Bilddatei. Wird nur zum Aufräumen aufgerufen, wenn die Datenbank schon
+    // gespeichert ist oder eine Exception bereits weitergereicht wird. Ein Fehler wird deshalb
+    // nur geloggt und nicht geworfen, sonst bekäme das Frontend einen Fehler, obwohl die
+    // Änderung gespeichert ist. Übrig bleibt höchstens eine verwaiste Datei.
     public function remove(?string $filename): void
     {
         if ($filename === null) {
@@ -84,8 +91,9 @@ class ImageStorage
         }
 
         $path = $this->path($filename);
-        if (is_file($path) && !unlink($path)) {
-            throw new \RuntimeException('Die alte Bilddatei konnte nicht entfernt werden.');
+        // @ unterdrückt die PHP-Warnung, die Symfony im Dev-Modus sonst in eine Exception umwandelt.
+        if (is_file($path) && !@unlink($path)) {
+            $this->logger->warning('Bilddatei konnte nicht entfernt werden.', ['path' => $path]);
         }
     }
 }
