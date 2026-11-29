@@ -98,17 +98,21 @@ export async function updateItem(
 
   await handleFetchError(res)
 
-  if (image) {
-    const formData = new FormData()
-    formData.append('image', image)
-    const imageRes = await fetch(`/api/items/${id}/image`, { method: 'POST', body: formData })
-    await handleFetchError(imageRes)
-  } else if (removeImage) {
-    const imageRes = await fetch(`/api/items/${id}/image`, { method: 'DELETE' })
-    await handleFetchError(imageRes)
+  // Die Gerätedaten sind ab hier gespeichert. Schlägt danach das Bild fehl,
+  // wird trotzdem neu geladen, damit die Liste den gespeicherten Stand zeigt.
+  try {
+    if (image) {
+      const formData = new FormData()
+      formData.append('image', image)
+      const imageRes = await fetch(`/api/items/${id}/image`, { method: 'POST', body: formData })
+      await handleFetchError(imageRes)
+    } else if (removeImage) {
+      const imageRes = await fetch(`/api/items/${id}/image`, { method: 'DELETE' })
+      await handleFetchError(imageRes)
+    }
+  } finally {
+    await loadAllItems()
   }
-
-  await loadAllItems()
 }
 
 function appendItemFields(formData: FormData, item: ItemInput): void {
