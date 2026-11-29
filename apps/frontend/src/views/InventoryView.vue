@@ -314,10 +314,16 @@ const locationOptions = computed(() =>
   [...new Set(tableItems.value.map((item) => item.location))].sort((a, b) => a.localeCompare(b)),
 );
 
+// Nur Geräte mit Zuordnung liefern Filteroptionen. Geprüft wird personId statt des
+// Platzhalters, damit der Filter nicht vom Anzeigetext für „nicht zugeordnet“ abhängt.
 const employeeOptions = computed(() =>
-  [...new Set(tableItems.value.map((item) => item.assignedEmployeeName))]
-    .filter((name) => name !== '-')
-    .sort((a, b) => a.localeCompare(b)),
+  [
+    ...new Set(
+      tableItems.value
+        .filter((item) => item.personId !== null)
+        .map((item) => item.assignedEmployeeName),
+    ),
+  ].sort((a, b) => a.localeCompare(b)),
 );
 
 const purchaseYearOptions = computed(() =>
