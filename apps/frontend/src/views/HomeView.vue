@@ -1,21 +1,21 @@
 <template>
-  <div class="card card--offwhite">
+  <div class="card card--offwhite p-8">
     <div class="cardWrapper">
       <div class="cardGreeting">
         <h1>Guten Morgen, Kevin Wagner</h1>
       </div>
-      <div class="cardWrapperInner">
-        <div class="card card--orange">
+      <div class="mt-8 flex gap-8">
+        <div class="card card--orange flex-1 p-8">
           <p class="cardHeading">Mitarbeitende</p>
-          <p class="cardCounter">10</p>
+          <p class="cardCounter m-0">10</p>
         </div>
-        <div class="card card--pink">
+        <div class="card card--pink flex-1 p-8">
           <p class="cardHeading">Inventar-Items</p>
-          <p class="cardCounter">10</p>
+          <p class="cardCounter m-0">10</p>
         </div>
-        <div class="card card--yellow">
+        <div class="card card--yellow flex-1 p-8">
           <p class="cardHeading">zugewiesene Items</p>
-          <p class="cardCounter">10</p>
+          <p class="cardCounter m-0">10</p>
         </div>
       </div>
     </div>
@@ -26,7 +26,6 @@
 
 <style scoped lang="scss">
 .card {
-  padding: 2rem;
   border-radius: 23px;
 }
 
@@ -34,20 +33,9 @@
   font-weight: 700;
 }
 
-.cardWrapperInner {
-  display: flex;
-  gap: 2rem;
-  margin-top: 2rem;
-
-  .card {
-    flex: 1;
-  }
-
-  .cardCounter {
-    font-weight: 700;
-    font-size: 3rem;
-    margin: 0;
-  }
+.cardCounter {
+  font-weight: 700;
+  font-size: 3rem;
 }
 
 // Card colors:

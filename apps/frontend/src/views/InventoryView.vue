@@ -56,7 +56,7 @@
       rowHover
     >
       <template #header>
-        <div class="tableHeader">
+        <div class="flex justify-end">
           <IconField>
             <InputIcon class="pi pi-search" />
             <InputText
@@ -397,11 +397,6 @@ const confirmDelete = () => {
 </script>
 
 <style scoped>
-.tableHeader {
-  display: flex;
-  justify-content: flex-end;
-}
-
 :deep(.filterField) {
   width: 100%;
 }

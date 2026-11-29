@@ -1,5 +1,5 @@
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar w-52">
     <div class="sidebarHeader">
       <Logo class="logo" />
     </div>
@@ -46,7 +46,6 @@ function isActive(path: string) {
 }
 
 .sidebar {
-  width: 200px;
   height: 100vh;
   background-color: $mainBlackBG;
   position: fixed;

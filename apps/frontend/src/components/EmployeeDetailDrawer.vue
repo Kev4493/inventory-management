@@ -8,7 +8,7 @@
     <div v-if="employee">
       <h1>{{ employee.firstName }} {{ employee.lastName }}</h1>
 
-      <div class="drawer__profileSection">
+      <div class="flex flex-col items-center gap-4">
         <Image
           v-if="employee.photoUrl"
           :src="employee.photoUrl"
@@ -30,7 +30,7 @@
           />
         </div>
 
-        <div class="drawer__meta">
+        <div class="mb-6 flex flex-wrap justify-center gap-2">
           <span class="drawer__metaTag">{{
             $t(`employeeForm.department.${employee.department}`)
           }}</span>
@@ -46,12 +46,12 @@
         <template #content>
           <div
             v-if="assignedItems.length > 0"
-            class="drawer__infoList"
+            class="grid gap-3.5"
           >
             <div
               v-for="item in assignedItems"
               :key="item.id"
-              class="drawer__infoRow"
+              class="flex items-start justify-between gap-4"
             >
               <span class="drawer__infoLabel">{{ item.category }}</span>
               <span class="drawer__infoValue">{{ item.name }}</span>
@@ -60,7 +60,7 @@
 
           <p
             v-else
-            class="drawer__note"
+            class="drawer__note m-0"
           >
             Keine Items zugewiesen.
           </p>
@@ -68,12 +68,12 @@
       </Card>
 
       <!-- ===== Contact Informations ===== -->
-      <div class="drawer__content">
+      <div class="grid gap-4 pt-6">
         <Card class="employeeCard">
           <template #title>Kontakt</template>
           <template #content>
-            <div class="drawer__infoList">
-              <div class="drawer__infoRow">
+            <div class="grid gap-3.5">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">E-Mail</span>
                 <span class="drawer__infoValue">{{ employee.emailAddress }}</span>
               </div>
@@ -85,16 +85,16 @@
         <Card class="employeeCard">
           <template #title>Adresse</template>
           <template #content>
-            <div class="drawer__infoList">
-              <div class="drawer__infoRow">
+            <div class="grid gap-3.5">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">Straße</span>
                 <span class="drawer__infoValue">{{ employee.street }}</span>
               </div>
-              <div class="drawer__infoRow">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">PLZ</span>
                 <span class="drawer__infoValue">{{ employee.zipCode }}</span>
               </div>
-              <div class="drawer__infoRow">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">Ort</span>
                 <span class="drawer__infoValue">{{ employee.city }}</span>
               </div>
@@ -106,13 +106,13 @@
         <Card class="employeeCard">
           <template #title>Beschäftigung</template>
           <template #content>
-            <div class="drawer__infoList">
-              <div class="drawer__infoRow">
+            <div class="grid gap-3.5">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">Eintritt</span>
                 <span class="drawer__infoValue">{{ employee.dateOfEntry }}</span>
               </div>
 
-              <div class="drawer__infoRow">
+              <div class="flex items-start justify-between gap-4">
                 <span class="drawer__infoLabel">Austritt</span>
                 <span class="drawer__infoValue">{{ employee.dateOfLeaving ?? '-' }}</span>
               </div>
@@ -124,7 +124,7 @@
         <Card class="employeeCard">
           <template #title>Notizen</template>
           <template #content>
-            <p class="drawer__note">{{ employee.notes ?? 'Keine Notizen hinterlegt.' }}</p>
+            <p class="drawer__note m-0">{{ employee.notes ?? 'Keine Notizen hinterlegt.' }}</p>
           </template>
         </Card>
       </div>
@@ -187,21 +187,6 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="scss">
-.drawer__profileSection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.drawer__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
 .drawer__metaTag {
   display: flex;
   align-items: center;
@@ -214,24 +199,6 @@ onMounted(async () => {
   font-weight: 600;
 }
 
-.drawer__content {
-  display: grid;
-  gap: 1rem;
-  padding-top: 1.5rem;
-}
-
-.drawer__infoList {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.drawer__infoRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .drawer__infoLabel {
   font-size: 0.92rem;
 }
@@ -242,7 +209,6 @@ onMounted(async () => {
 }
 
 .drawer__note {
-  margin: 0;
   line-height: 1.6;
 }
 
