@@ -121,10 +121,12 @@ function appendItemFields(formData: FormData, item: ItemInput): void {
   if (item.notes !== null) formData.append('notes', item.notes)
 }
 
+// Löscht alle Geräte, auch wenn einzelne fehlschlagen. Danach wird immer neu geladen,
+// damit die Liste dem Backend entspricht. Der erste Fehler wird weitergegeben.
 export async function deleteItems(ids: number[]) {
   if (ids.length === 0) return
 
-  await Promise.all(
+  const results = await Promise.allSettled(
     ids.map(async (id) => {
       const res = await fetch(`/api/items/${id}`, {
         method: 'DELETE',
@@ -135,6 +137,9 @@ export async function deleteItems(ids: number[]) {
   )
 
   await loadAllItems()
+
+  const rejected = results.find((result) => result.status === 'rejected')
+  if (rejected) throw rejected.reason
 }
 
 // Fehlerbehandlung bei Fetch-Antworten

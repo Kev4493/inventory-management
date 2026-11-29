@@ -364,6 +364,9 @@ async function handleDelete() {
       life: 3000,
     });
   } catch (error) {
+    // Nicht gelöschte Geräte bleiben ausgewählt, damit sichtbar ist, was fehlgeschlagen ist.
+    const remainingIds = new Set(allItems.value.map((item) => item.id));
+    selectedProducts.value = selectedProducts.value.filter((item) => remainingIds.has(item.id));
     toast.add({
       severity: 'error',
       summary: 'Löschen fehlgeschlagen',
