@@ -109,12 +109,14 @@
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
                 <span class="text-sm">Eintritt</span>
-                <span class="text-right text-sm">{{ employee.dateOfEntry }}</span>
+                <span class="text-right text-sm">{{ $d(fromIsoDate(employee.dateOfEntry), 'date') }}</span>
               </div>
 
               <div class="flex items-start justify-between gap-4">
                 <span class="text-sm">Austritt</span>
-                <span class="text-right text-sm">{{ employee.dateOfLeaving ?? '-' }}</span>
+                <span class="text-right text-sm">{{
+                  employee.dateOfLeaving ? $d(fromIsoDate(employee.dateOfLeaving), 'date') : '-'
+                }}</span>
               </div>
             </div>
           </template>
@@ -140,6 +142,7 @@ import { allItems, ensureItemsLoaded } from '@/stores/inventoryStore.ts';
 import Card from 'primevue/card';
 import Image from 'primevue/image';
 import Avatar from 'primevue/avatar';
+import { fromIsoDate } from '@/utils/date.ts';
 
 const props = defineProps<{
   employee: Employee | null;
