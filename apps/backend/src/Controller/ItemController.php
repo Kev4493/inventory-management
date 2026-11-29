@@ -6,7 +6,9 @@ use App\Entity\Item;
 use App\Repository\EmployeeRepository;
 use App\Repository\ItemRepository;
 use App\Service\ImageStorage;
+use App\Service\InputValidator;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,6 +23,16 @@ class ItemController
 {
     // Pflichtfelder für Anlegen und Bearbeiten (POST und PUT).
     private const REQUIRED_FIELDS = ['name', 'category', 'location', 'inventoryNumber', 'purchaseYear'];
+
+    // Felder, die als Text kommen müssen. notes ist optional.
+    private const TEXT_FIELDS = ['name', 'category', 'location', 'inventoryNumber', 'notes'];
+
+    // Frühestes Anschaffungsjahr, gleiche Grenze wie im Formular (ItemForm.vue).
+    private const MIN_PURCHASE_YEAR = 2000;
+
+    public function __construct(private readonly InputValidator $inputValidator)
+    {
+    }
 
     // GET /api/items → lädt alle Einträge aus der DB und gibt sie als JSON ans FE zurück
     #[Route('/items', methods: ['GET'])]
@@ -40,7 +52,7 @@ class ItemController
             return new JsonResponse(['error' => 'Ungültige Produktdaten.'], 400);
         }
 
-        if ($error = $this->missingFieldResponse($data)) {
+        if ($error = $this->checkInput($data)) {
             return $error;
         }
 
@@ -55,8 +67,12 @@ class ItemController
         $item->setLocation((string)$data['location']);
         $item->setInventoryNumber((string)$data['inventoryNumber']);
         $item->setEmployee($employee);
-        $item->setPurchaseYear((int)$data['purchaseYear']);
+        $item->setPurchaseYear((int) $data['purchaseYear']);
         $item->setNotes($data['notes'] ?? null);
+
+        if ($error = $this->inputValidator->violationResponse($item)) {
+            return $error;
+        }
 
         try {
             if (($upload = $request->files->get('image')) !== null) {
@@ -74,6 +90,10 @@ class ItemController
             // Race: Der Mitarbeiter wurde zwischen Prüfung und Speichern gelöscht, der Fremdschlüssel greift.
             if ($exception instanceof ForeignKeyConstraintViolationException) {
                 return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 400);
+            }
+            // Race: Die Inventarnummer wurde zwischen Prüfung und Speichern vergeben, der Unique-Index greift.
+            if ($exception instanceof UniqueConstraintViolationException) {
+                return $this->duplicateInventoryNumberResponse();
             }
             throw $exception;
         }
@@ -96,7 +116,7 @@ class ItemController
             return new JsonResponse(['error' => 'Ungültige Produktdaten.'], 400);
         }
 
-        if ($error = $this->missingFieldResponse($data)) {
+        if ($error = $this->checkInput($data)) {
             return $error;
         }
 
@@ -113,11 +133,17 @@ class ItemController
         $item->setPurchaseYear((int) $data['purchaseYear']);
         $item->setNotes($data['notes'] ?? null);
 
+        if ($error = $this->inputValidator->violationResponse($item)) {
+            return $error;
+        }
+
         try {
             $em->flush();
         } catch (ForeignKeyConstraintViolationException) {
             // Race: Der Mitarbeiter wurde zwischen Prüfung und Speichern gelöscht, der Fremdschlüssel greift.
             return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 400);
+        } catch (UniqueConstraintViolationException) {
+            return $this->duplicateInventoryNumberResponse();
         }
 
         return new JsonResponse($this->itemData($item));
@@ -202,16 +228,30 @@ class ItemController
         return new JsonResponse(null, 204);
     }
 
-    // Gibt eine 400-Antwort für das erste fehlende oder leere Pflichtfeld zurück, sonst null.
-    private function missingFieldResponse(array $data): ?JsonResponse
+    // Prüft Pflichtfelder, Feldtypen und das Anschaffungsjahr. Gibt die Fehlerantwort zurück, sonst null.
+    private function checkInput(array $data): ?JsonResponse
     {
-        foreach (self::REQUIRED_FIELDS as $field) {
-            if (!array_key_exists($field, $data) || $data[$field] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $field"], 400);
-            }
+        if ($error = $this->inputValidator->missingFieldResponse($data, self::REQUIRED_FIELDS)) {
+            return $error;
+        }
+
+        if ($error = $this->inputValidator->nonTextFieldResponse($data, self::TEXT_FIELDS, ['notes'])) {
+            return $error;
+        }
+
+        // Aus Formularen kommt das Jahr als Text, aus JSON als Zahl. Beides muss eine ganze Zahl im Bereich sein.
+        $year = filter_var($data['purchaseYear'], FILTER_VALIDATE_INT);
+        $maxYear = (int) date('Y');
+        if ($year === false || $year < self::MIN_PURCHASE_YEAR || $year > $maxYear) {
+            return new JsonResponse(['error' => sprintf('Das Anschaffungsjahr muss eine Jahreszahl zwischen %d und %d sein.', self::MIN_PURCHASE_YEAR, $maxYear)], 400);
         }
 
         return null;
+    }
+
+    private function duplicateInventoryNumberResponse(): JsonResponse
+    {
+        return new JsonResponse(['error' => 'Diese Inventarnummer ist bereits vergeben.'], 409);
     }
 
     private function itemData(Item $item): array

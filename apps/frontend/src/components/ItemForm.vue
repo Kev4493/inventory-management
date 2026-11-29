@@ -16,6 +16,7 @@
         <InputText
           id="inventoryNumber"
           v-model="newItem.inventoryNumber"
+          :maxlength="100"
           :invalid="showError('inventoryNumber')"
           fluid
         />
@@ -40,6 +41,7 @@
         <InputText
           id="itemName"
           v-model="newItem.name"
+          :maxlength="255"
           :invalid="showError('name')"
           fluid
         />
@@ -222,6 +224,7 @@
         <Textarea
           id="notes"
           v-model="newItem.notes"
+          :maxlength="5000"
           rows="4"
           autoResize
           fluid

@@ -6,6 +6,7 @@ use App\Entity\Employee;
 use App\Repository\EmployeeRepository;
 use App\Repository\ItemRepository;
 use App\Service\ImageStorage;
+use App\Service\InputValidator;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,6 +22,13 @@ class EmployeeController
 {
     // Pflichtfelder für Anlegen und Bearbeiten (POST und PUT).
     private const REQUIRED_FIELDS = ['firstName', 'lastName', 'street', 'zipCode', 'city', 'typeOfEmployment', 'department', 'emailAddress', 'dateOfEntry'];
+
+    // Felder, die als Text kommen müssen. notes ist optional.
+    private const TEXT_FIELDS = ['firstName', 'lastName', 'street', 'zipCode', 'city', 'typeOfEmployment', 'department', 'emailAddress', 'notes'];
+
+    public function __construct(private readonly InputValidator $inputValidator)
+    {
+    }
 
     // GET /api/employees → lädt alle Einträge aus der DB und gibt sie als JSON zurück
     #[Route('/employees', methods: ['GET'])]
@@ -40,7 +48,11 @@ class EmployeeController
             return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
-        if ($error = $this->missingFieldResponse($data)) {
+        if ($error = $this->inputValidator->missingFieldResponse($data, self::REQUIRED_FIELDS)) {
+            return $error;
+        }
+
+        if ($error = $this->inputValidator->nonTextFieldResponse($data, self::TEXT_FIELDS, ['notes'])) {
             return $error;
         }
 
@@ -78,6 +90,10 @@ class EmployeeController
             return $error;
         }
 
+        if ($error = $this->inputValidator->violationResponse($employee)) {
+            return $error;
+        }
+
         $em->persist($employee);
         $em->flush();
 
@@ -99,7 +115,11 @@ class EmployeeController
             return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
-        if ($error = $this->missingFieldResponse($data)) {
+        if ($error = $this->inputValidator->missingFieldResponse($data, self::REQUIRED_FIELDS)) {
+            return $error;
+        }
+
+        if ($error = $this->inputValidator->nonTextFieldResponse($data, self::TEXT_FIELDS, ['notes'])) {
             return $error;
         }
 
@@ -126,6 +146,10 @@ class EmployeeController
         }
 
         if ($error = $this->applyActive($employee, $data)) {
+            return $error;
+        }
+
+        if ($error = $this->inputValidator->violationResponse($employee)) {
             return $error;
         }
 
@@ -260,18 +284,6 @@ class EmployeeController
         }
 
         $employee->setPhotoPositionY($position);
-
-        return null;
-    }
-
-    // Gibt eine 400-Antwort für das erste fehlende oder leere Pflichtfeld zurück, sonst null.
-    private function missingFieldResponse(array $data): ?JsonResponse
-    {
-        foreach (self::REQUIRED_FIELDS as $field) {
-            if (!array_key_exists($field, $data) || $data[$field] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $field"], 400);
-            }
-        }
 
         return null;
     }
