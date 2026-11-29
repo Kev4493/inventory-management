@@ -19,6 +19,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api')]
 class EmployeeController
 {
+    // Pflichtfelder für Anlegen und Bearbeiten (POST und PUT).
+    private const REQUIRED_FIELDS = ['firstName', 'lastName', 'street', 'zipCode', 'city', 'typeOfEmployment', 'department', 'emailAddress', 'dateOfEntry'];
+
     // GET /api/employees → lädt alle Einträge aus der DB und gibt sie als JSON zurück
     #[Route('/employees', methods: ['GET'])]
     public function loadEmployees(EmployeeRepository $repo): JsonResponse
@@ -37,11 +40,8 @@ class EmployeeController
             return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
-        // Pflichtfelder
-        foreach (['firstName','lastName','street','zipCode','city','typeOfEmployment','department','emailAddress','dateOfEntry'] as $f) {
-            if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
-            }
+        if ($error = $this->missingFieldResponse($data)) {
+            return $error;
         }
 
         $employee = new Employee();
@@ -99,10 +99,8 @@ class EmployeeController
             return new JsonResponse(['error' => 'Ungültige Mitarbeiterdaten.'], 400);
         }
 
-        foreach (['firstName', 'lastName', 'street', 'zipCode', 'city', 'typeOfEmployment', 'department', 'emailAddress', 'dateOfEntry'] as $f) {
-            if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
-            }
+        if ($error = $this->missingFieldResponse($data)) {
+            return $error;
         }
 
         $dateOfEntry = $this->parseDate($data['dateOfEntry']);
@@ -262,6 +260,18 @@ class EmployeeController
         }
 
         $employee->setPhotoPositionY($position);
+
+        return null;
+    }
+
+    // Gibt eine 400-Antwort für das erste fehlende oder leere Pflichtfeld zurück, sonst null.
+    private function missingFieldResponse(array $data): ?JsonResponse
+    {
+        foreach (self::REQUIRED_FIELDS as $field) {
+            if (!array_key_exists($field, $data) || $data[$field] === '') {
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $field"], 400);
+            }
+        }
 
         return null;
     }

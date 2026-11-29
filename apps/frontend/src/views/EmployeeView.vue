@@ -190,13 +190,13 @@
       </Column>
     </DataTable>
 
-    <!-- ===== Create Modal: =====-->
+    <!-- ===== Dialog: Anlegen ===== -->
     <EmployeeDialog
       v-model:isOpen="openCreateModal"
       @saved="handleEmployeeCreated"
     />
 
-    <!-- ===== Edit Modal: =====-->
+    <!-- ===== Dialog: Bearbeiten ===== -->
     <EmployeeDialog
       v-model:isOpen="openEditModal"
       :employee="selectedEmployees[0] ?? null"
@@ -214,8 +214,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useEmployeeOptions } from '@/composables/useEmployeeOptions.ts';
 import { FilterMatchMode } from '@primevue/core/api';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
@@ -266,23 +267,7 @@ const filters = ref({
   department: { value: null, matchMode: FilterMatchMode.EQUALS },
 });
 
-const employmentTypeOptions = computed(() => [
-  { label: t('employeeForm.employmentType.fullTime'), value: 'fullTime' },
-  { label: t('employeeForm.employmentType.partTime'), value: 'partTime' },
-  { label: t('employeeForm.employmentType.workingStudent'), value: 'workingStudent' },
-  { label: t('employeeForm.employmentType.intern'), value: 'intern' },
-  { label: t('employeeForm.employmentType.trainee'), value: 'trainee' },
-  { label: t('employeeForm.employmentType.freelancer'), value: 'freelancer' },
-]);
-
-const departmentOptions = computed(() => [
-  { label: t('employeeForm.department.development'), value: 'development' },
-  { label: t('employeeForm.department.marketing'), value: 'marketing' },
-  { label: t('employeeForm.department.sales'), value: 'sales' },
-  { label: t('employeeForm.department.design'), value: 'design' },
-  { label: t('employeeForm.department.management'), value: 'management' },
-  { label: t('employeeForm.department.humanResources'), value: 'humanResources' },
-]);
+const { employmentTypeOptions, departmentOptions } = useEmployeeOptions();
 
 function handleEmployeeCreated() {
   toast.add({

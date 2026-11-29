@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { Employee, EmployeeInput } from '@/types/employee.ts'
 import { toIsoDate } from '@/utils/date.ts'
+import { handleFetchError } from '@/utils/fetch.ts'
 import i18n from '@/plugins/i18n'
 
 // Hier werden alle Employees gesammelt, die in der App hinzugefügt werden.
@@ -142,19 +143,4 @@ export function getEmployeeNameById(id: number | null): string {
   if (id === null) return '—'
   const employee = allEmployees.value.find((e) => e.id === id)
   return employee ? `${employee.firstName} ${employee.lastName}` : '—'
-}
-
-// Fehlerbehandlung bei Fetch-Antworten
-async function handleFetchError(res: Response): Promise<void> {
-  if (res.ok) return
-
-  let msg = res.statusText || i18n.global.t('common.unknownError')
-  try {
-    const err = await res.json()
-    msg = (err && (err.error || err.message)) || msg
-  } catch {
-    throw new Error(msg)
-  }
-
-  throw new Error(msg)
 }

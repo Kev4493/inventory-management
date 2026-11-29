@@ -123,7 +123,7 @@ const de = {
       category: 'Kategorie',
       location: 'Standort',
       assigned: 'Zugewiesen an',
-      purchaseDate: 'Anschaffungsjahr',
+      purchaseYear: 'Anschaffungsjahr',
       notes: 'Anmerkungen',
       image: 'Produktbild',
     },

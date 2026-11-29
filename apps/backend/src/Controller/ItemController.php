@@ -19,25 +19,16 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api')]
 class ItemController
 {
+    // Pflichtfelder für Anlegen und Bearbeiten (POST und PUT).
+    private const REQUIRED_FIELDS = ['name', 'category', 'location', 'inventoryNumber', 'purchaseYear'];
+
     // GET /api/items → lädt alle Einträge aus der DB und gibt sie als JSON ans FE zurück
     #[Route('/items', methods: ['GET'])]
     public function loadItems(ItemRepository $repo): JsonResponse
     {
         $items = $repo->findBy([], ['id' => 'DESC']);
 
-        $data = array_map(fn(Item $i) => [
-            'id' => $i->getId(),
-            'name' => $i->getName(),
-            'category' => $i->getCategory(),
-            'location' => $i->getLocation(),
-            'inventoryNumber' => $i->getInventoryNumber(),
-            'personId' => $i->getEmployee()?->getId(),
-            'purchaseDate' => $i->getPurchaseDate(),
-            'notes' => $i->getNotes(),
-            'imageUrl' => $this->imageUrl($i),
-        ], $items);
-
-        return new JsonResponse($data);
+        return new JsonResponse(array_map(fn(Item $item) => $this->itemData($item), $items));
     }
 
     // POST /api/items → nimmt die Daten vom Frontend entgegen und legt einen neuen Eintrag in der DB an.
@@ -49,10 +40,8 @@ class ItemController
             return new JsonResponse(['error' => 'Ungültige Produktdaten.'], 400);
         }
 
-        foreach (['name','category','location','inventoryNumber','purchaseDate'] as $f) {
-            if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
-            }
+        if ($error = $this->missingFieldResponse($data)) {
+            return $error;
         }
 
         $employee = $this->resolveEmployee($data, null, $employeeRepo);
@@ -66,7 +55,7 @@ class ItemController
         $item->setLocation((string)$data['location']);
         $item->setInventoryNumber((string)$data['inventoryNumber']);
         $item->setEmployee($employee);
-        $item->setPurchaseDate((int)$data['purchaseDate']);
+        $item->setPurchaseYear((int)$data['purchaseYear']);
         $item->setNotes($data['notes'] ?? null);
 
         try {
@@ -107,10 +96,8 @@ class ItemController
             return new JsonResponse(['error' => 'Ungültige Produktdaten.'], 400);
         }
 
-        foreach (['name', 'category', 'location', 'inventoryNumber', 'purchaseDate'] as $f) {
-            if (!array_key_exists($f, $data) || $data[$f] === '') {
-                return new JsonResponse(['error' => "Pflichtfeld fehlt: $f"], 400);
-            }
+        if ($error = $this->missingFieldResponse($data)) {
+            return $error;
         }
 
         $employee = $this->resolveEmployee($data, $item, $employeeRepo);
@@ -123,7 +110,7 @@ class ItemController
         $item->setLocation((string) $data['location']);
         $item->setInventoryNumber((string) $data['inventoryNumber']);
         $item->setEmployee($employee);
-        $item->setPurchaseDate((int) $data['purchaseDate']);
+        $item->setPurchaseYear((int) $data['purchaseYear']);
         $item->setNotes($data['notes'] ?? null);
 
         try {
@@ -215,6 +202,18 @@ class ItemController
         return new JsonResponse(null, 204);
     }
 
+    // Gibt eine 400-Antwort für das erste fehlende oder leere Pflichtfeld zurück, sonst null.
+    private function missingFieldResponse(array $data): ?JsonResponse
+    {
+        foreach (self::REQUIRED_FIELDS as $field) {
+            if (!array_key_exists($field, $data) || $data[$field] === '') {
+                return new JsonResponse(['error' => "Pflichtfeld fehlt: $field"], 400);
+            }
+        }
+
+        return null;
+    }
+
     private function itemData(Item $item): array
     {
         return [
@@ -224,7 +223,7 @@ class ItemController
             'location' => $item->getLocation(),
             'inventoryNumber' => $item->getInventoryNumber(),
             'personId' => $item->getEmployee()?->getId(),
-            'purchaseDate' => $item->getPurchaseDate(),
+            'purchaseYear' => $item->getPurchaseYear(),
             'notes' => $item->getNotes(),
             'imageUrl' => $this->imageUrl($item),
         ];

@@ -40,7 +40,7 @@
         </div>
       </div>
 
-      <!-- ===== Assigned items ===== -->
+      <!-- ===== Zugewiesene Items ===== -->
       <Card class="border border-content-border">
         <template #title>{{ $t('employeeDetail.section.assignedItems') }}</template>
         <template #content>
@@ -67,7 +67,7 @@
         </template>
       </Card>
 
-      <!-- ===== Contact Informations ===== -->
+      <!-- ===== Kontakt ===== -->
       <div class="grid gap-4 pt-6">
         <Card class="border border-content-border">
           <template #title>{{ $t('employeeDetail.section.contact') }}</template>
@@ -81,7 +81,7 @@
           </template>
         </Card>
 
-        <!-- ===== Address Informations ===== -->
+        <!-- ===== Adresse ===== -->
         <Card class="border border-content-border">
           <template #title>{{ $t('employeeDetail.section.address') }}</template>
           <template #content>
@@ -102,7 +102,7 @@
           </template>
         </Card>
 
-        <!-- ===== Job Informations ===== -->
+        <!-- ===== Beschäftigung ===== -->
         <Card class="border border-content-border">
           <template #title>{{ $t('employeeDetail.section.employment') }}</template>
           <template #content>
@@ -122,7 +122,7 @@
           </template>
         </Card>
 
-        <!-- ===== Notes ===== -->
+        <!-- ===== Notizen ===== -->
         <Card class="border border-content-border">
           <template #title>{{ $t('employeeDetail.section.notes') }}</template>
           <template #content>
