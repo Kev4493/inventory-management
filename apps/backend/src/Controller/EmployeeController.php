@@ -54,18 +54,18 @@ class EmployeeController
         $employee->setDepartment((string)$data['department']);
         $employee->setEmailAddress((string)$data['emailAddress']);
 
-        try {
-            $employee->setDateOfEntry(new \DateTime($data['dateOfEntry']));
-        } catch (\Exception $e) {
+        $dateOfEntry = $this->parseDate($data['dateOfEntry']);
+        if (!$dateOfEntry) {
             return new JsonResponse(['error' => 'Invalid dateOfEntry format'], 400);
         }
+        $employee->setDateOfEntry($dateOfEntry);
 
         if (!empty($data['dateOfLeaving'])) {
-            try {
-                $employee->setDateOfLeaving(new \DateTime($data['dateOfLeaving']));
-            } catch (\Exception $e) {
+            $dateOfLeaving = $this->parseDate($data['dateOfLeaving']);
+            if (!$dateOfLeaving) {
                 return new JsonResponse(['error' => 'Invalid dateOfLeaving format'], 400);
             }
+            $employee->setDateOfLeaving($dateOfLeaving);
         }
 
         $employee->setNotes($data['notes'] ?? null);
@@ -105,10 +105,9 @@ class EmployeeController
             }
         }
 
-        try {
-            $dateOfEntry = new \DateTime($data['dateOfEntry']);
-            $dateOfLeaving = !empty($data['dateOfLeaving']) ? new \DateTime($data['dateOfLeaving']) : null;
-        } catch (\Exception $e) {
+        $dateOfEntry = $this->parseDate($data['dateOfEntry']);
+        $dateOfLeaving = !empty($data['dateOfLeaving']) ? $this->parseDate($data['dateOfLeaving']) : null;
+        if (!$dateOfEntry || (!empty($data['dateOfLeaving']) && !$dateOfLeaving)) {
             return new JsonResponse(['error' => 'Invalid date format'], 400);
         }
 
@@ -265,6 +264,20 @@ class EmployeeController
         $employee->setPhotoPositionY($position);
 
         return null;
+    }
+
+    // Liest ein reines Kalenderdatum im Format YYYY-MM-DD, ohne Uhrzeit und Zeitzone.
+    // Zeitstempel wie 2026-02-28T23:00:00Z werden abgelehnt, weil sie je nach Zeitzone einen anderen Tag meinen.
+    // Gibt null zurück, wenn der Wert kein gültiges Datum ist (auch bei Überlauf wie 2026-02-30).
+    private function parseDate(mixed $value): ?\DateTime
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $date = \DateTime::createFromFormat('!Y-m-d', $value);
+
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
     }
 
     // Übernimmt den optionalen Aktiv-Status. Fehlt das Feld, bleibt der bisherige Wert.

@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import type { Employee, EmployeeInput } from '@/types/employee.ts'
+import { toIsoDate } from '@/utils/date.ts'
 
 // Hier werden alle Employees gesammelt, die in der App hinzugefügt werden.
 // Jede Komponente kann auf diese Liste zugreifen – zentraler Datenspeicher.
@@ -61,12 +62,21 @@ export function ensureEmployeesLoaded(): Promise<void> {
 }
 
 
+// Datumsfelder als YYYY-MM-DD senden. JSON.stringify würde Date-Objekte nach UTC umrechnen.
+function toPayload(employee: EmployeeInput) {
+  return {
+    ...employee,
+    dateOfEntry: toIsoDate(employee.dateOfEntry),
+    dateOfLeaving: employee.dateOfLeaving ? toIsoDate(employee.dateOfLeaving) : null,
+  }
+}
+
 // Gibt den angelegten Mitarbeiter zurück, damit danach z. B. ein Foto hochgeladen werden kann.
 export async function addEmployee(newEmployee: EmployeeInput): Promise<Employee> {
   const res = await fetch ('/api/employees', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newEmployee),
+    body: JSON.stringify(toPayload(newEmployee)),
   });
 
   await handleFetchError(res)
@@ -82,7 +92,7 @@ export async function updateEmployee(id: number, employee: EmployeeInput) {
   const res = await fetch(`/api/employees/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(employee),
+    body: JSON.stringify(toPayload(employee)),
   })
 
   await handleFetchError(res)

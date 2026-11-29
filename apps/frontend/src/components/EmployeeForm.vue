@@ -423,6 +423,7 @@ import {
   updateEmployee,
   uploadEmployeePhoto,
 } from '@/stores/employeeStore.ts';
+import { fromIsoDate } from '@/utils/date.ts';
 import InputText from 'primevue/inputtext';
 import Select from 'primevue/select';
 import DatePicker from 'primevue/datepicker';
@@ -574,8 +575,8 @@ function resetForm(employee?: Employee | null) {
       typeOfEmployment: employee.typeOfEmployment,
       emailAddress: employee.emailAddress,
       department: employee.department,
-      dateOfEntry: new Date(employee.dateOfEntry),
-      dateOfLeaving: employee.dateOfLeaving ? new Date(employee.dateOfLeaving) : null,
+      dateOfEntry: fromIsoDate(employee.dateOfEntry),
+      dateOfLeaving: employee.dateOfLeaving ? fromIsoDate(employee.dateOfLeaving) : null,
       notes: employee.notes,
       photoPositionY: employee.photoPositionY,
       active: employee.active,
