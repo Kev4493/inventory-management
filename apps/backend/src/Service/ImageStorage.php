@@ -74,7 +74,11 @@ class ImageStorage
         $response = new BinaryFileResponse($path);
         $mimeType = array_search(pathinfo($path, PATHINFO_EXTENSION), self::MIME_TYPES, true);
         $response->headers->set('Content-Type', $mimeType ?: 'application/octet-stream');
-        $response->headers->set('Cache-Control', 'public, max-age=3600');
+        // private: Nur der Browser darf cachen, keine Proxys oder CDNs (Mitarbeiterfotos sind personenbezogen).
+        $response->setPrivate();
+        $response->setMaxAge(3600);
+        // Der Browser soll den Content-Type nicht selbst erraten.
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, basename($path));
 
         return $response;
