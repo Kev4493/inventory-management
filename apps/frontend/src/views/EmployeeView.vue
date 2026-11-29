@@ -175,6 +175,18 @@
           />
         </template>
       </Column>
+      <Column
+        field="active"
+        :header="$t('employee.column.status')"
+        style="min-width: 8rem"
+      >
+        <template #body="{ data }">
+          <Tag
+            :severity="data.active ? 'success' : 'secondary'"
+            :value="data.active ? $t('employeeForm.status.active') : $t('employeeForm.status.inactive')"
+          />
+        </template>
+      </Column>
     </DataTable>
 
     <!-- ===== Create Modal: =====-->
@@ -222,6 +234,7 @@ import type { Employee } from '@/types/employee.ts';
 import Toolbar from 'primevue/toolbar';
 import Button from 'primevue/button';
 import Avatar from 'primevue/avatar';
+import Tag from 'primevue/tag';
 import EmployeeDialog from '@/components/EmployeeDialog.vue';
 import ConfirmDialog from 'primevue/confirmdialog';
 import { useConfirm } from 'primevue/useconfirm';
@@ -317,6 +330,9 @@ async function handleDelete() {
       life: 3000,
     });
   } catch (error) {
+    // Nicht gelöschte Mitarbeiter bleiben ausgewählt, damit sichtbar ist, was abgelehnt wurde.
+    const remainingIds = new Set(allEmployees.value.map((employee) => employee.id));
+    selectedEmployees.value = selectedEmployees.value.filter((employee) => remainingIds.has(employee.id));
     toast.add({
       severity: 'error',
       summary: 'Löschen fehlgeschlagen',

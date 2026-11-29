@@ -107,10 +107,12 @@ export async function deleteEmployeePhoto(id: number): Promise<void> {
   await loadAllEmployees()
 }
 
+// Löscht alle Mitarbeiter, auch wenn einzelne abgelehnt werden (z. B. weil ihnen Geräte zugeordnet sind).
+// Danach wird immer neu geladen, damit die Liste dem Backend entspricht. Der erste Fehler wird weitergegeben.
 export async function deleteEmployees(ids: number[]) {
   if (ids.length === 0) return
 
-  await Promise.all(
+  const results = await Promise.allSettled(
     ids.map(async (id) => {
       const res = await fetch(`/api/employees/${id}`, {
         method: 'DELETE',
@@ -121,6 +123,9 @@ export async function deleteEmployees(ids: number[]) {
   )
 
   await loadAllEmployees()
+
+  const rejected = results.find((result) => result.status === 'rejected')
+  if (rejected) throw rejected.reason
 }
 
 export function getEmployeeNameById(id: number | null): string {

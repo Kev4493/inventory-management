@@ -28,8 +28,10 @@ class Item
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $inventoryNumber = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $personId = null;
+    // Zugeordneter Mitarbeiter. Die Spalte heißt weiter person_id, der Fremdschlüssel verhindert das Löschen von Mitarbeitern mit Geräten.
+    #[ORM\ManyToOne(targetEntity: Employee::class)]
+    #[ORM\JoinColumn(name: 'person_id', nullable: true, onDelete: 'RESTRICT')]
+    private ?Employee $employee = null;
 
     #[ORM\Column]
     private ?int $purchaseDate = null;
@@ -93,14 +95,14 @@ class Item
         return $this;
     }
 
-    public function getPersonId(): ?int
+    public function getEmployee(): ?Employee
     {
-        return $this->personId;
+        return $this->employee;
     }
 
-    public function setPersonId(?int $personId): static
+    public function setEmployee(?Employee $employee): static
     {
-        $this->personId = $personId;
+        $this->employee = $employee;
 
         return $this;
     }

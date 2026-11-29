@@ -1,9 +1,12 @@
 <?php
 namespace App\Controller;
 
+use App\Entity\Employee;
 use App\Entity\Item;
+use App\Repository\EmployeeRepository;
 use App\Repository\ItemRepository;
 use App\Service\ImageStorage;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,7 +31,7 @@ class ItemController
             'category' => $i->getCategory(),
             'location' => $i->getLocation(),
             'inventoryNumber' => $i->getInventoryNumber(),
-            'personId' => $i->getPersonId(),
+            'personId' => $i->getEmployee()?->getId(),
             'purchaseDate' => $i->getPurchaseDate(),
             'notes' => $i->getNotes(),
             'imageUrl' => $this->imageUrl($i),
@@ -39,7 +42,7 @@ class ItemController
 
     // POST /api/items → nimmt die Daten vom Frontend entgegen und legt einen neuen Eintrag in der DB an.
     #[Route('/items', methods: ['POST'])]
-    public function createItem(Request $request, EntityManagerInterface $em, ImageStorage $itemImageStorage): JsonResponse
+    public function createItem(Request $request, EntityManagerInterface $em, EmployeeRepository $employeeRepo, ImageStorage $itemImageStorage): JsonResponse
     {
         $data = $this->requestData($request);
         if (!is_array($data)) {
@@ -52,12 +55,17 @@ class ItemController
             }
         }
 
+        $employee = $this->resolveEmployee($data, null, $employeeRepo);
+        if ($employee instanceof JsonResponse) {
+            return $employee;
+        }
+
         $item = new Item();
         $item->setName((string)$data['name']);
         $item->setCategory((string)$data['category']);
         $item->setLocation((string)$data['location']);
         $item->setInventoryNumber((string)$data['inventoryNumber']);
-        $item->setPersonId(isset($data['personId']) ? (int)$data['personId'] : null);
+        $item->setEmployee($employee);
         $item->setPurchaseDate((int)$data['purchaseDate']);
         $item->setNotes($data['notes'] ?? null);
 
@@ -74,6 +82,10 @@ class ItemController
             $em->flush();
         } catch (\Throwable $exception) {
             $itemImageStorage->remove($item->getImageFilename());
+            // Race: Der Mitarbeiter wurde zwischen Prüfung und Speichern gelöscht, der Fremdschlüssel greift.
+            if ($exception instanceof ForeignKeyConstraintViolationException) {
+                return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 400);
+            }
             throw $exception;
         }
 
@@ -82,7 +94,7 @@ class ItemController
 
     // PUT /api/items/{id} → aktualisiert ein vorhandenes Inventar-Item.
     #[Route('/items/{id}', methods: ['PUT'])]
-    public function updateItem(int $id, Request $request, ItemRepository $repo, EntityManagerInterface $em): JsonResponse
+    public function updateItem(int $id, Request $request, ItemRepository $repo, EmployeeRepository $employeeRepo, EntityManagerInterface $em): JsonResponse
     {
         $item = $repo->find($id);
 
@@ -101,15 +113,25 @@ class ItemController
             }
         }
 
+        $employee = $this->resolveEmployee($data, $item, $employeeRepo);
+        if ($employee instanceof JsonResponse) {
+            return $employee;
+        }
+
         $item->setName((string) $data['name']);
         $item->setCategory((string) $data['category']);
         $item->setLocation((string) $data['location']);
         $item->setInventoryNumber((string) $data['inventoryNumber']);
-        $item->setPersonId(isset($data['personId']) ? (int) $data['personId'] : null);
+        $item->setEmployee($employee);
         $item->setPurchaseDate((int) $data['purchaseDate']);
         $item->setNotes($data['notes'] ?? null);
 
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (ForeignKeyConstraintViolationException) {
+            // Race: Der Mitarbeiter wurde zwischen Prüfung und Speichern gelöscht, der Fremdschlüssel greift.
+            return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 400);
+        }
 
         return new JsonResponse($this->itemData($item));
     }
@@ -201,11 +223,32 @@ class ItemController
             'category' => $item->getCategory(),
             'location' => $item->getLocation(),
             'inventoryNumber' => $item->getInventoryNumber(),
-            'personId' => $item->getPersonId(),
+            'personId' => $item->getEmployee()?->getId(),
             'purchaseDate' => $item->getPurchaseDate(),
             'notes' => $item->getNotes(),
             'imageUrl' => $this->imageUrl($item),
         ];
+    }
+
+    // Ermittelt den Mitarbeiter aus personId. null = keine Zuordnung, JsonResponse = Fehlerantwort (400).
+    // Inaktive Mitarbeiter sind nur erlaubt, wenn sie dem Gerät schon zugeordnet sind.
+    private function resolveEmployee(array $data, ?Item $item, EmployeeRepository $employeeRepo): Employee|JsonResponse|null
+    {
+        $personId = $data['personId'] ?? null;
+        if ($personId === null || $personId === '') {
+            return null;
+        }
+
+        $employee = is_numeric($personId) ? $employeeRepo->find((int) $personId) : null;
+        if (!$employee) {
+            return new JsonResponse(['error' => 'Mitarbeiter nicht gefunden.'], 400);
+        }
+
+        if (!$employee->isActive() && $item?->getEmployee()?->getId() !== $employee->getId()) {
+            return new JsonResponse(['error' => 'Inaktive Mitarbeiter können nicht neu zugeordnet werden.'], 400);
+        }
+
+        return $employee;
     }
 
     private function imageUrl(Item $item): ?string

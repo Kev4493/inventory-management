@@ -4,7 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Employee;
 use App\Repository\EmployeeRepository;
+use App\Repository\ItemRepository;
 use App\Service\ImageStorage;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -72,6 +74,10 @@ class EmployeeController
             return $error;
         }
 
+        if ($error = $this->applyActive($employee, $data)) {
+            return $error;
+        }
+
         $em->persist($employee);
         $em->flush();
 
@@ -119,6 +125,10 @@ class EmployeeController
         $employee->setNotes($data['notes'] ?? null);
 
         if ($error = $this->applyPhotoPosition($employee, $data)) {
+            return $error;
+        }
+
+        if ($error = $this->applyActive($employee, $data)) {
             return $error;
         }
 
@@ -191,7 +201,7 @@ class EmployeeController
 
     // DELETE /api/employees/{id} → entfernt einen Employee aus der DB anhand der ID
     #[Route('/employees/{id}', methods: ['DELETE'])]
-    public function deleteEmployee(int $id, EmployeeRepository $repo, EntityManagerInterface $em, ImageStorage $employeePhotoStorage): JsonResponse
+    public function deleteEmployee(int $id, EmployeeRepository $repo, ItemRepository $itemRepo, EntityManagerInterface $em, ImageStorage $employeePhotoStorage): JsonResponse
     {
         $employee = $repo->find($id);
 
@@ -199,9 +209,20 @@ class EmployeeController
             return new JsonResponse(['error' => 'Employee not found'], 404);
         }
 
+        // Mitarbeiter mit zugeordneten Geräten dürfen nicht gelöscht werden, sie werden stattdessen auf inaktiv gesetzt.
+        $itemCount = $itemRepo->countByEmployee($employee);
+        if ($itemCount > 0) {
+            return $this->hasItemsResponse($employee, $itemCount);
+        }
+
         $photoFilename = $employee->getPhotoFilename();
         $em->remove($employee);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (ForeignKeyConstraintViolationException) {
+            // Race: Dem Mitarbeiter wurde zwischen Prüfung und Löschen ein Gerät zugeordnet, der Fremdschlüssel greift.
+            return $this->hasItemsResponse($employee, max($itemCount, 1));
+        }
         $employeePhotoStorage->remove($photoFilename);
 
         return new JsonResponse(null, 204);
@@ -224,6 +245,7 @@ class EmployeeController
             'notes' => $employee->getNotes(),
             'photoUrl' => $this->photoUrl($employee),
             'photoPositionY' => $employee->getPhotoPositionY(),
+            'active' => $employee->isActive(),
         ];
     }
 
@@ -243,6 +265,36 @@ class EmployeeController
         $employee->setPhotoPositionY($position);
 
         return null;
+    }
+
+    // Übernimmt den optionalen Aktiv-Status. Fehlt das Feld, bleibt der bisherige Wert.
+    // Gibt bei ungültigem Wert die Fehlerantwort zurück, sonst null.
+    private function applyActive(Employee $employee, array $data): ?JsonResponse
+    {
+        if (!array_key_exists('active', $data)) {
+            return null;
+        }
+
+        if (!is_bool($data['active'])) {
+            return new JsonResponse(['error' => 'active muss true oder false sein.'], 400);
+        }
+
+        $employee->setActive($data['active']);
+
+        return null;
+    }
+
+    // Antwort 409 für den Versuch, einen Mitarbeiter mit zugeordneten Geräten zu löschen.
+    private function hasItemsResponse(Employee $employee, int $count): JsonResponse
+    {
+        $message = sprintf(
+            'Mitarbeiter:in %s %s hat noch %d zugeordnete(s) Gerät(e) und kann nicht gelöscht werden. Bitte stattdessen auf inaktiv setzen.',
+            $employee->getFirstName(),
+            $employee->getLastName(),
+            $count,
+        );
+
+        return new JsonResponse(['error' => $message], 409);
     }
 
     // Der Dateiname im Parameter v ändert sich bei jedem neuen Foto, damit der Browser-Cache nicht greift.

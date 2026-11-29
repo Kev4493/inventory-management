@@ -16,6 +16,8 @@ export type Employee = {
   photoUrl: string | null;
   // Vertikaler Bildausschnitt in Prozent (0 = oben, 100 = unten).
   photoPositionY: number;
+  // Aktiv = erscheint zur Auswahl bei neuen Geräte-Zuordnungen. Inaktive bleiben bei bestehenden Geräten sichtbar.
+  active: boolean;
 };
 
 // Felder, die das Formular an die API schickt (ohne die vom Server vergebenen Werte).

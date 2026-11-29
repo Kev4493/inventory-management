@@ -58,6 +58,10 @@ class Employee
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 25])]
     private int $photo_position_y = 25;
 
+    // Aktiv = Mitarbeiter erscheint zur Auswahl bei neuen Zuordnungen. Inaktive bleiben bei bestehenden Geräten erhalten.
+    #[ORM\Column(options: ['default' => true])]
+    private bool $active = true;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -213,6 +217,18 @@ class Employee
     public function setPhotoPositionY(int $photo_position_y): static
     {
         $this->photo_position_y = $photo_position_y;
+
+        return $this;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(bool $active): static
+    {
+        $this->active = $active;
 
         return $this;
     }
