@@ -3,7 +3,7 @@
     <Dialog
       v-model:visible="isOpen"
       modal
-      :header="item ? 'Produkt bearbeiten' : 'Neues Produkt'"
+      :header="item ? $t('inventory.dialog.edit') : $t('inventory.dialog.create')"
       :style="{ width: '50rem' }"
     >
       <ItemForm

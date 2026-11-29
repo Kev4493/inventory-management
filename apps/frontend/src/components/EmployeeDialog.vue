@@ -3,7 +3,7 @@
     <Dialog
       v-model:visible="isOpen"
       modal
-      :header="employee ? 'Mitarbeiter bearbeiten' : 'Neuer Mitarbeiter'"
+      :header="employee ? $t('employee.dialog.edit') : $t('employee.dialog.create')"
       :style="{ width: '50rem' }"
     >
       <EmployeeForm

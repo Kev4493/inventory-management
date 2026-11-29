@@ -1,4 +1,19 @@
 const de = {
+  // ===== Allgemein =====
+  common: {
+    add: 'Hinzufügen',
+    edit: 'Bearbeiten',
+    delete: 'Löschen',
+    cancel: 'Abbrechen',
+    unknownError: 'Unbekannter Fehler',
+    toast: {
+      added: 'Hinzugefügt',
+      edited: 'Bearbeitet',
+      deleted: 'Gelöscht',
+      deleteFailed: 'Löschen fehlgeschlagen',
+    },
+  },
+
   // ===== Navigation =====
   sidebar: {
     home: 'Home',
@@ -7,27 +22,83 @@ const de = {
   },
 
   // ===== Views ======
+  home: {
+    greeting: 'Willkommen in der Inventarverwaltung',
+    employees: 'Aktive Mitarbeitende',
+    items: 'Inventar-Items',
+    assignedItems: 'Zugewiesene Items',
+  },
+
   inventory: {
     title: 'Inventarliste',
     noItems: 'Keine Items im Inventar.',
     loading: 'Inventar wird geladen...',
+    loadError: 'Inventar konnte nicht geladen werden.',
     imageColumn: 'Bild',
     imageAlt: 'Produktbild von {name}',
     noImage: 'Kein Produktbild',
+    dialog: {
+      create: 'Neues Produkt',
+      edit: 'Produkt bearbeiten',
+    },
+    toast: {
+      added: 'Das Inventar-Element wurde erfolgreich hinzugefügt.',
+      edited: 'Das Inventar-Element wurde erfolgreich bearbeitet.',
+      // Pluralform: Text vor | für ein Element, danach für mehrere.
+      deleted: 'Ein Inventar-Element wurde gelöscht. | {count} Inventar-Elemente wurden gelöscht.',
+      deleteFailed: 'Inventar-Elemente konnten nicht gelöscht werden.',
+    },
+    confirmDelete: {
+      header: 'Inventar löschen',
+      message: 'Möchtest du die ausgewählten Inventar-Elemente löschen?',
+    },
   },
 
   employee: {
     title: 'Mitarbeiterliste',
     noEmployee: 'Keine Mitarbeiter gefunden',
     loading: 'Mitarbeiter werden geladen...',
+    loadError: 'Mitarbeiter konnten nicht geladen werden.',
     column: {
       status: 'Status',
+    },
+    dialog: {
+      create: 'Neuer Mitarbeiter',
+      edit: 'Mitarbeiter bearbeiten',
+    },
+    toast: {
+      added: 'Der Mitarbeiter wurde erfolgreich hinzugefügt.',
+      edited: 'Der Mitarbeiter wurde erfolgreich bearbeitet.',
+      // Pluralform: Text vor | für einen Mitarbeiter, danach für mehrere.
+      deleted: 'Ein Mitarbeiter wurde gelöscht. | {count} Mitarbeiter wurden gelöscht.',
+      deleteFailed: 'Mitarbeiter konnten nicht gelöscht werden.',
+    },
+    confirmDelete: {
+      header: 'Mitarbeiter löschen',
+      message: 'Möchtest du die ausgewählten Mitarbeiter löschen?',
     },
   },
 
   employeeDetail: {
     photoAlt: 'Profilbild von {name}',
     photoPlaceholder: 'Kein Profilbild von {name} hinterlegt',
+    section: {
+      assignedItems: 'Zugewiesene Items',
+      contact: 'Kontakt',
+      address: 'Adresse',
+      employment: 'Beschäftigung',
+      notes: 'Notizen',
+    },
+    label: {
+      email: 'E-Mail',
+      street: 'Straße',
+      zipCode: 'PLZ',
+      city: 'Ort',
+      entry: 'Eintritt',
+      leaving: 'Austritt',
+    },
+    noItems: 'Keine Items zugewiesen.',
+    noNotes: 'Keine Notizen hinterlegt.',
   },
 
   // ===== Forms =====
