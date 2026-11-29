@@ -8,13 +8,13 @@
     <Toolbar class="mb-6">
       <template #start>
         <Button
-          label="Hinzufügen"
+          :label="$t('common.add')"
           icon="pi pi-plus"
           class="mr-2"
           @click="openCreateModal = true"
         />
         <Button
-          label="Bearbeiten"
+          :label="$t('common.edit')"
           icon="pi pi-pencil"
           class="mr-2"
           severity="secondary"
@@ -23,7 +23,7 @@
           @click="openEditModal = true"
         />
         <Button
-          label="Löschen"
+          :label="$t('common.delete')"
           icon="pi pi-trash"
           severity="danger"
           variant="outlined"
@@ -275,12 +275,14 @@ import type { Item } from '@/types/item.ts';
 import ConfirmDialog from 'primevue/confirmdialog';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
+import { useI18n } from 'vue-i18n';
 
 const selectedProducts = ref<Item[]>([]);
 const openCreateModal = ref(false);
 const openEditModal = ref(false);
 const confirm = useConfirm();
 const toast = useToast();
+const { t } = useI18n();
 
 const loading = computed(() => itemsLoading.value || employeesLoading.value);
 const error = computed(() => itemsError.value ?? employeesError.value);
@@ -325,8 +327,8 @@ const purchaseYearOptions = computed(() =>
 function handleItemCreated() {
   toast.add({
     severity: 'success',
-    summary: 'Hinzugefügt',
-    detail: 'Das Inventar-Element wurde erfolgreich hinzugefügt.',
+    summary: t('common.toast.added'),
+    detail: t('inventory.toast.added'),
     life: 3000,
   });
 }
@@ -335,8 +337,8 @@ function handleItemUpdated() {
   selectedProducts.value = [];
   toast.add({
     severity: 'success',
-    summary: 'Bearbeitet',
-    detail: 'Das Inventar-Element wurde erfolgreich bearbeitet.',
+    summary: t('common.toast.edited'),
+    detail: t('inventory.toast.edited'),
     life: 3000,
   });
 }
@@ -359,8 +361,8 @@ async function handleDelete() {
     selectedProducts.value = [];
     toast.add({
       severity: 'success',
-      summary: 'Gelöscht',
-      detail: `${ids.length} Inventar-Elemente wurden gelöscht.`,
+      summary: t('common.toast.deleted'),
+      detail: t('inventory.toast.deleted', ids.length),
       life: 3000,
     });
   } catch (error) {
@@ -369,9 +371,8 @@ async function handleDelete() {
     selectedProducts.value = selectedProducts.value.filter((item) => remainingIds.has(item.id));
     toast.add({
       severity: 'error',
-      summary: 'Löschen fehlgeschlagen',
-      detail:
-        error instanceof Error ? error.message : 'Inventar-Elemente konnten nicht gelöscht werden.',
+      summary: t('common.toast.deleteFailed'),
+      detail: error instanceof Error ? error.message : t('inventory.toast.deleteFailed'),
       life: 4000,
     });
   }
@@ -379,17 +380,17 @@ async function handleDelete() {
 
 const confirmDelete = () => {
   confirm.require({
-    message: 'Möchtest du die ausgewählten Inventar-Elemente löschen?',
-    header: 'Inventar löschen',
+    message: t('inventory.confirmDelete.message'),
+    header: t('inventory.confirmDelete.header'),
     icon: 'pi pi-info-circle',
-    rejectLabel: 'Abbrechen',
+    rejectLabel: t('common.cancel'),
     rejectProps: {
-      label: 'Abbrechen',
+      label: t('common.cancel'),
       severity: 'secondary',
       outlined: true,
     },
     acceptProps: {
-      label: 'Löschen',
+      label: t('common.delete'),
       severity: 'danger',
     },
     accept: () => {

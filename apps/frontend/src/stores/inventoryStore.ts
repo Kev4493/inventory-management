@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import type { Item } from '@/types/item'
+import i18n from '@/plugins/i18n'
 
 // Hier werden alle Items gesammelt, die in der App hinzugefügt werden.
 // Jede Komponente kann auf diese Liste zugreifen – zentraler Datenspeicher.
@@ -40,7 +41,7 @@ export function loadAllItems(): Promise<void> {
       // Erst nach einem erfolgreichen Request gelten die Daten als geladen.
       itemsLoaded.value = true
     } catch (error) {
-      itemsError.value = error instanceof Error ? error.message : 'Konnte Inventar nicht laden'
+      itemsError.value = error instanceof Error ? error.message : i18n.global.t('inventory.loadError')
       throw error
     } finally {
       // finally läuft bei Erfolg und Fehler und räumt den Request-Zustand immer auf.
@@ -150,7 +151,7 @@ export async function deleteItems(ids: number[]) {
 async function handleFetchError(res: Response): Promise<void> {
   if (res.ok) return
 
-  let msg = res.statusText || 'Unknown error'
+  let msg = res.statusText || i18n.global.t('common.unknownError')
   try {
     const err = await res.json()
     msg = (err && (err.error || err.message)) || msg

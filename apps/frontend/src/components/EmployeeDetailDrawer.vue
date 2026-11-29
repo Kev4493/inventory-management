@@ -42,7 +42,7 @@
 
       <!-- ===== Assigned items ===== -->
       <Card class="border border-content-border">
-        <template #title>Zugewiesene Items</template>
+        <template #title>{{ $t('employeeDetail.section.assignedItems') }}</template>
         <template #content>
           <div
             v-if="assignedItems.length > 0"
@@ -62,7 +62,7 @@
             v-else
             class="m-0 leading-relaxed"
           >
-            Keine Items zugewiesen.
+            {{ $t('employeeDetail.noItems') }}
           </p>
         </template>
       </Card>
@@ -70,11 +70,11 @@
       <!-- ===== Contact Informations ===== -->
       <div class="grid gap-4 pt-6">
         <Card class="border border-content-border">
-          <template #title>Kontakt</template>
+          <template #title>{{ $t('employeeDetail.section.contact') }}</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">E-Mail</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.email') }}</span>
                 <span class="text-right text-sm">{{ employee.emailAddress }}</span>
               </div>
             </div>
@@ -83,19 +83,19 @@
 
         <!-- ===== Address Informations ===== -->
         <Card class="border border-content-border">
-          <template #title>Adresse</template>
+          <template #title>{{ $t('employeeDetail.section.address') }}</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">Straße</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.street') }}</span>
                 <span class="text-right text-sm">{{ employee.street }}</span>
               </div>
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">PLZ</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.zipCode') }}</span>
                 <span class="text-right text-sm">{{ employee.zipCode }}</span>
               </div>
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">Ort</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.city') }}</span>
                 <span class="text-right text-sm">{{ employee.city }}</span>
               </div>
             </div>
@@ -104,16 +104,16 @@
 
         <!-- ===== Job Informations ===== -->
         <Card class="border border-content-border">
-          <template #title>Beschäftigung</template>
+          <template #title>{{ $t('employeeDetail.section.employment') }}</template>
           <template #content>
             <div class="grid gap-3.5">
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">Eintritt</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.entry') }}</span>
                 <span class="text-right text-sm">{{ $d(fromIsoDate(employee.dateOfEntry), 'date') }}</span>
               </div>
 
               <div class="flex items-start justify-between gap-4">
-                <span class="text-sm">Austritt</span>
+                <span class="text-sm">{{ $t('employeeDetail.label.leaving') }}</span>
                 <span class="text-right text-sm">{{
                   employee.dateOfLeaving ? $d(fromIsoDate(employee.dateOfLeaving), 'date') : '-'
                 }}</span>
@@ -124,9 +124,9 @@
 
         <!-- ===== Notes ===== -->
         <Card class="border border-content-border">
-          <template #title>Notizen</template>
+          <template #title>{{ $t('employeeDetail.section.notes') }}</template>
           <template #content>
-            <p class="m-0 leading-relaxed">{{ employee.notes ?? 'Keine Notizen hinterlegt.' }}</p>
+            <p class="m-0 leading-relaxed">{{ employee.notes ?? $t('employeeDetail.noNotes') }}</p>
           </template>
         </Card>
       </div>

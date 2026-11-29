@@ -8,13 +8,13 @@
     <Toolbar class="mb-6">
       <template #start>
         <Button
-          label="Hinzufügen"
+          :label="$t('common.add')"
           icon="pi pi-plus"
           class="mr-2"
           @click="openCreateModal = true"
         />
         <Button
-          label="Bearbeiten"
+          :label="$t('common.edit')"
           icon="pi pi-pencil"
           class="mr-2"
           severity="secondary"
@@ -23,7 +23,7 @@
           @click="openEditModal = true"
         />
         <Button
-          label="Löschen"
+          :label="$t('common.delete')"
           icon="pi pi-trash"
           severity="danger"
           variant="outlined"
@@ -287,8 +287,8 @@ const departmentOptions = computed(() => [
 function handleEmployeeCreated() {
   toast.add({
     severity: 'success',
-    summary: 'Hinzugefügt',
-    detail: 'Der Mitarbeiter wurde erfolgreich hinzugefügt.',
+    summary: t('common.toast.added'),
+    detail: t('employee.toast.added'),
     life: 3000,
   });
 }
@@ -297,8 +297,8 @@ function handleEmployeeUpdated() {
   selectedEmployees.value = [];
   toast.add({
     severity: 'success',
-    summary: 'Bearbeitet',
-    detail: 'Der Mitarbeiter wurde erfolgreich bearbeitet.',
+    summary: t('common.toast.edited'),
+    detail: t('employee.toast.edited'),
     life: 3000,
   });
 }
@@ -326,8 +326,8 @@ async function handleDelete() {
     selectedEmployees.value = [];
     toast.add({
       severity: 'success',
-      summary: 'Gelöscht',
-      detail: `${ids.length} Mitarbeiter wurden gelöscht.`,
+      summary: t('common.toast.deleted'),
+      detail: t('employee.toast.deleted', ids.length),
       life: 3000,
     });
   } catch (error) {
@@ -336,8 +336,8 @@ async function handleDelete() {
     selectedEmployees.value = selectedEmployees.value.filter((employee) => remainingIds.has(employee.id));
     toast.add({
       severity: 'error',
-      summary: 'Löschen fehlgeschlagen',
-      detail: error instanceof Error ? error.message : 'Mitarbeiter konnten nicht gelöscht werden.',
+      summary: t('common.toast.deleteFailed'),
+      detail: error instanceof Error ? error.message : t('employee.toast.deleteFailed'),
       life: 4000,
     });
   }
@@ -345,17 +345,17 @@ async function handleDelete() {
 
 const confirmDelete = () => {
   confirm.require({
-    message: 'Möchtest du die ausgewählten Mitarbeiter löschen?',
-    header: 'Mitarbeiter löschen',
+    message: t('employee.confirmDelete.message'),
+    header: t('employee.confirmDelete.header'),
     icon: 'pi pi-info-circle',
-    rejectLabel: 'Abbrechen',
+    rejectLabel: t('common.cancel'),
     rejectProps: {
-      label: 'Abbrechen',
+      label: t('common.cancel'),
       severity: 'secondary',
       outlined: true,
     },
     acceptProps: {
-      label: 'Löschen',
+      label: t('common.delete'),
       severity: 'danger',
     },
     accept: () => {

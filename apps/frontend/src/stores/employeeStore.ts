@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { Employee, EmployeeInput } from '@/types/employee.ts'
 import { toIsoDate } from '@/utils/date.ts'
+import i18n from '@/plugins/i18n'
 
 // Hier werden alle Employees gesammelt, die in der App hinzugefügt werden.
 // Jede Komponente kann auf diese Liste zugreifen – zentraler Datenspeicher.
@@ -41,8 +42,7 @@ export function loadAllEmployees(): Promise<void> {
       // Erst nach einem erfolgreichen Request gelten die Daten als geladen.
       employeesLoaded.value = true
     } catch (error) {
-      employeesError.value =
-        error instanceof Error ? error.message : 'Konnte Mitarbeiter nicht laden'
+      employeesError.value = error instanceof Error ? error.message : i18n.global.t('employee.loadError')
       throw error
     } finally {
       // finally läuft bei Erfolg und Fehler und räumt den Request-Zustand immer auf.
@@ -148,7 +148,7 @@ export function getEmployeeNameById(id: number | null): string {
 async function handleFetchError(res: Response): Promise<void> {
   if (res.ok) return
 
-  let msg = res.statusText || 'Unknown error'
+  let msg = res.statusText || i18n.global.t('common.unknownError')
   try {
     const err = await res.json()
     msg = (err && (err.error || err.message)) || msg
