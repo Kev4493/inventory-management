@@ -83,7 +83,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <InputText
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             type="text"
             :placeholder="$t('itemForm.label.inventoryNumber')"
             @input="filterCallback()"
@@ -124,7 +124,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <InputText
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             type="text"
             :placeholder="$t('itemForm.label.productName')"
             @input="filterCallback()"
@@ -141,7 +141,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="categoryOptions"
             :placeholder="$t('itemForm.label.category')"
             :showClear="true"
@@ -160,7 +160,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="locationOptions"
             :placeholder="$t('itemForm.label.location')"
             :showClear="true"
@@ -179,7 +179,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="employeeOptions"
             :placeholder="$t('itemForm.label.assigned')"
             :showClear="true"
@@ -198,7 +198,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <Select
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             :options="purchaseYearOptions"
             :placeholder="$t('itemForm.label.purchaseDate')"
             :showClear="true"
@@ -220,7 +220,7 @@
         <template #filter="{ filterModel, filterCallback }">
           <InputText
             v-model="filterModel.value"
-            class="filterField"
+            class="w-full"
             type="text"
             :placeholder="$t('itemForm.label.notes')"
             @input="filterCallback()"
@@ -398,9 +398,3 @@ const confirmDelete = () => {
   });
 };
 </script>
-
-<style scoped>
-:deep(.filterField) {
-  width: 100%;
-}
-</style>

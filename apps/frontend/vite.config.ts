@@ -10,13 +10,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue(), vueDevTools(), svgLoader()],
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: `@use "@/styles/variables" as *;`,
-        },
-      },
-    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
